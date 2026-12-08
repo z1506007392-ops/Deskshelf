@@ -134,7 +134,7 @@
     });
   }
 
-  $('items-count').textContent = '/items · ' + setup.items.length + ' 件';
+  $('items-count').textContent = setup.items.length + ' 件';
   setup.items.forEach(function (item, i) {
     var li = D.el('li', 'item');
     var num = D.el('span', 'item__num', (i < 9 ? '0' : '') + (i + 1));
@@ -165,8 +165,8 @@
     var text = D.el('div', 'item__text');
     text.appendChild(D.el('p', 'item__name', item.name));
     text.appendChild(D.el('p', 'item__meta', item.kind + ' · [价格]'));
-    var link = D.el('a', 'btn', '去看看');
-    link.insertAdjacentHTML('beforeend', D.ARROW_ICON);
+    var link = D.el('a', 'item__go', '去看看');
+    link.insertAdjacentHTML('beforeend', D.EXTERNAL_ICON);
     link.href = '#';
     link.setAttribute('aria-label', '去看看：' + item.name);
     li.appendChild(thumb);
