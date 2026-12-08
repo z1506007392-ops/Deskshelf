@@ -12,7 +12,11 @@
 | `sketch.js` | 占位线稿：按桌搭数据画房间立面（墙、地面、桌子和桌上的东西）和俯视图，以及同款清单里的小图标、热点位置 |
 | `styles.css` | 两个页面共用的样式、设计变量和动效 |
 | `favicon.svg` | 浏览器标签页上的图标 |
-| `fonts/` | 自托管的 Inter 和 JetBrains Mono（只含拉丁字符，SIL OFL 许可，许可文件在同目录） |
+| `fonts/` | Inter 和 JetBrains Mono 原始字体文件（只含拉丁字符，SIL OFL 许可，许可文件在同目录）；页面实际用的是内嵌在 `styles.css` 里的同一份字体 |
+
+## 线上地址
+
+用 GitHub Pages 从 `main` 分支根目录发布：https://z1506007392-ops.github.io/Deskshelf/
 
 ## 本地预览
 
@@ -26,7 +30,7 @@ python3 -m http.server 8000
 ## 设计约定
 
 - 白底黑字、大量留白、圆角卡片、瀑布流
-- 字体：西文用 Inter 和 JetBrains Mono，文件放在 `fonts/` 里自己托管；中文用各系统自带的黑体（苹方、鸿蒙黑体、微软雅黑、思源黑体），不请求外部字体服务
+- 字体：西文用 Inter 和 JetBrains Mono，以 base64 内嵌在 `styles.css` 的 `@font-face` 里（双击打开也能加载），原始文件在 `fonts/`；中文用各系统自带的黑体（苹方、鸿蒙黑体、微软雅黑、思源黑体），不请求外部字体服务
 - 路径式标签用等宽字体，例如 `/setups/white-oak-minimal`
 - 只有一个强调色 `#E8542A`，定义在 `styles.css` 的 `--accent`，只用于 New 角标等少数位置
 - 不用渐变和 emoji
