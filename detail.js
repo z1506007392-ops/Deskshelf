@@ -168,6 +168,7 @@
     var link = D.el('a', 'item__go', '去看看');
     link.insertAdjacentHTML('beforeend', D.EXTERNAL_ICON);
     link.href = '#';
+    link.setAttribute('data-soon', '购买链接还没接入，现在的价格和链接都是占位。');
     link.setAttribute('aria-label', '去看看：' + item.name);
     li.appendChild(thumb);
     li.appendChild(text);
