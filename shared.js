@@ -207,6 +207,10 @@
       shot.appendChild(tag);
     }
     shot.appendChild(el('span', 'shot__label', '占位图 · ' + it.cat));
+    // 有鼠标时，指到卡片上，说明文字换成这张桌搭的概况
+    var peek = el('span', 'shot__peek', it.items.length + ' 件同款 · ' + it.width + ' × ' + it.depth + ' cm');
+    peek.setAttribute('aria-hidden', 'true');
+    shot.appendChild(peek);
 
     var meta = el('div', 'card__meta');
     var path = el('a', 'card__path', '/setups/' + it.slug);
@@ -324,6 +328,103 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-login]'), function (btn) {
     btn.addEventListener('click', openLogin);
   });
+
+  // ---------- 还没做好的链接 ----------
+  // href 是 # 的链接点了说明一句，而不是跳回页面顶部、什么也没发生
+  function linkLabel(link) {
+    var text = '';
+    Array.prototype.forEach.call(link.childNodes, function (node) {
+      if (node.nodeType === 3) text += node.textContent;
+    });
+    return text.trim();
+  }
+
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest ? event.target.closest('a[href="#"]') : null;
+    if (!link) return;
+    event.preventDefault();
+    // 弹层盖在提示条上面，先把它关掉
+    var open = link.closest('dialog[open]');
+    if (open) open.close();
+    toast(link.dataset.soon || '「' + linkLabel(link) + '」这一页还在做');
+  });
+
+  // ---------- 窄屏菜单 ----------
+  // 窄屏上头部只留品牌和菜单按钮；点开后从顶部展开一块面板，链接从头部的两组导航里复制过来
+  var menuButton = document.getElementById('menu-btn');
+  var menu = null;
+  var CLOSE_ICON =
+    '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path class="menu__bar menu__bar--a" d="M3 7h14"></path><path class="menu__bar menu__bar--b" d="M3 13h14"></path></svg>';
+
+  function buildMenu() {
+    menu = el('dialog', 'menu');
+    menu.setAttribute('aria-label', '菜单');
+
+    var head = el('div', 'menu__head');
+    var brand = document.querySelector('.site-header .brand').cloneNode(true);
+    var close = el('button', 'menu-btn menu__close');
+    close.type = 'button';
+    close.setAttribute('aria-label', '关闭菜单');
+    close.autofocus = true;
+    close.innerHTML = CLOSE_ICON;
+    close.addEventListener('click', function () {
+      menu.close();
+    });
+    head.appendChild(brand);
+    head.appendChild(close);
+
+    var main = el('nav', 'menu__main');
+    main.setAttribute('aria-label', '主导航');
+    var aux = el('nav', 'menu__aux');
+    aux.setAttribute('aria-label', '辅助导航');
+    var i = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.site-header > .nav:not(.nav--aux) a:not(.brand)'), function (link) {
+      var copy = link.cloneNode(true);
+      copy.style.setProperty('--i', i++);
+      main.appendChild(copy);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.site-header .nav--aux a'), function (link) {
+      aux.appendChild(link.cloneNode(true));
+    });
+    aux.style.setProperty('--i', i++);
+
+    var login = el('button', 'btn btn--dark btn--lg menu__login', '登录');
+    login.type = 'button';
+    login.style.setProperty('--i', i);
+    login.addEventListener('click', function () {
+      menu.close();
+      openLogin();
+    });
+
+    menu.appendChild(head);
+    menu.appendChild(main);
+    menu.appendChild(aux);
+    menu.appendChild(login);
+
+    // 点到面板下面的遮罩、或者点了页内链接，都收起来
+    menu.addEventListener('click', function (event) {
+      if (event.target === menu || (event.target.closest && event.target.closest('a'))) menu.close();
+    });
+    menu.addEventListener('close', function () {
+      menuButton.setAttribute('aria-expanded', 'false');
+      document.documentElement.classList.remove('menu-open');
+    });
+    document.body.appendChild(menu);
+  }
+
+  if (menuButton) {
+    menuButton.addEventListener('click', function () {
+      if (!menu) buildMenu();
+      if (typeof menu.showModal !== 'function') return;
+      menu.showModal();
+      menuButton.setAttribute('aria-expanded', 'true');
+      document.documentElement.classList.add('menu-open');
+    });
+    // 窗口拉宽到不需要菜单时，开着的菜单自动收起
+    window.matchMedia('(min-width: 720px)').addEventListener('change', function (event) {
+      if (event.matches && menu && menu.open) menu.close();
+    });
+  }
 
   // ---------- 页面之间的转场 ----------
   // 离开页面前只给「点中的那张」和「详情页的大图」留名字，这样只有它俩在两页之间变形，

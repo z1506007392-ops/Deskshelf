@@ -19,6 +19,7 @@
     $('content').hidden = true;
     $('missing').hidden = false;
     $('missing-path').textContent = '/setups/' + slug + ' · 404';
+    $('missing-art').innerHTML = Sketch.blank('missing');
     document.title = '没有找到这张桌搭 · deskshelf';
     return;
   }
@@ -98,6 +99,160 @@
 
   show(0, false);
 
+  // ---------- 放大查看 ----------
+  // 点大图（热点以外的地方）或右上角的按钮打开。放大后的画面和大图一样是 3:2，
+  // 打开时从大图的位置放大过去，关上时缩回原位；整页铺一层白，和站点的白底一致
+  var zoom = D.el('button', 'zoom-btn');
+  zoom.type = 'button';
+  zoom.setAttribute('aria-label', '放大查看');
+  zoom.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5L9 7M6.5 13.5h-4v-4M2.5 13.5L7 9"></path></svg>';
+  main.appendChild(zoom);
+  main.addEventListener('click', function (event) {
+    if (event.target.closest('.spot')) return;
+    openViewer();
+  });
+
+  var viewer = null;
+  var vShot;
+  var vArt;
+  var vCount;
+  var vIndex = 0;
+  var closing = null;
+  var EASE_MOVE = 'cubic-bezier(0.32, 0.72, 0, 1)';
+  var ARROW_PATH = { prev: 'M11 3.5L6.5 8l4.5 4.5', next: 'M5 3.5L9.5 8 5 12.5' };
+
+  function iconButton(className, label, d) {
+    var button = D.el('button', 'viewer__btn ' + className);
+    button.type = 'button';
+    button.setAttribute('aria-label', label);
+    button.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"></path></svg>';
+    return button;
+  }
+
+  function buildViewer() {
+    viewer = D.el('dialog', 'viewer');
+    viewer.setAttribute('aria-label', setup.title + '：放大查看');
+
+    var bar = D.el('div', 'viewer__bar');
+    vCount = D.el('p', 'path viewer__count');
+    vCount.setAttribute('aria-live', 'polite');
+    var close = iconButton('viewer__close', '关闭', 'M4 4l8 8M12 4l-8 8');
+    close.autofocus = true;
+    bar.appendChild(vCount);
+    bar.appendChild(close);
+
+    var stage = D.el('div', 'viewer__stage');
+    var prev = iconButton('viewer__nav viewer__nav--prev', '上一张', ARROW_PATH.prev);
+    var next = iconButton('viewer__nav viewer__nav--next', '下一张', ARROW_PATH.next);
+    vShot = D.el('div', 'shot viewer__shot');
+    D.paintShot(vShot, setup, null);
+    delete vShot.dataset.shot; // 不参与页面转场
+    vArt = D.el('span', 'shot__art');
+    vShot.appendChild(vArt);
+    stage.appendChild(prev);
+    stage.appendChild(vShot);
+    stage.appendChild(next);
+
+    viewer.appendChild(bar);
+    viewer.appendChild(stage);
+    document.body.appendChild(viewer);
+
+    close.addEventListener('click', closeViewer);
+    prev.addEventListener('click', function () { go(-1, true); });
+    next.addEventListener('click', function () { go(1, true); });
+    // 点画面以外的空白处也能关
+    viewer.addEventListener('click', function (event) {
+      if (event.target === viewer || event.target === stage || event.target === bar) closeViewer();
+    });
+    // Esc 交给自己的关闭动画处理
+    viewer.addEventListener('cancel', function (event) {
+      event.preventDefault();
+      closeViewer();
+    });
+    // 方向键换图；键盘操作不加动画
+    viewer.addEventListener('keydown', function (event) {
+      var step = event.key === 'ArrowRight' ? 1 : (event.key === 'ArrowLeft' ? -1 : 0);
+      if (!step) return;
+      event.preventDefault();
+      go(step, false);
+    });
+    // 触屏上左右滑动换图
+    var startX = null;
+    vShot.addEventListener('pointerdown', function (event) {
+      startX = event.clientX;
+    });
+    vShot.addEventListener('pointerup', function (event) {
+      if (startX == null) return;
+      var dx = event.clientX - startX;
+      startX = null;
+      if (Math.abs(dx) > 48) go(dx < 0 ? 1 : -1, true);
+    });
+    vShot.addEventListener('pointercancel', function () {
+      startX = null;
+    });
+  }
+
+  function paintViewer(animate, step) {
+    vArt.innerHTML = VIEWS[vIndex].art(MAIN_RATIO);
+    vCount.textContent = (vIndex + 1) + ' / ' + VIEWS.length + ' · ' + VIEWS[vIndex].label;
+    if (animate && vArt.animate) {
+      // 新的一张从切换的方向轻轻滑进来
+      vArt.animate(
+        D.motionOK()
+          ? [{ opacity: 0, transform: 'translateX(' + (step * 24) + 'px)', filter: 'blur(3px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }]
+          : [{ opacity: 0 }, { opacity: 1 }],
+        { duration: 280, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' }
+      );
+    }
+  }
+
+  function go(step, animate) {
+    vIndex = (vIndex + step + VIEWS.length) % VIEWS.length;
+    paintViewer(animate, step);
+  }
+
+  // 让放大后的画面看起来正好叠在大图上：两者比例相同，只需要平移加缩放
+  function overMain() {
+    var a = main.getBoundingClientRect();
+    var b = vShot.getBoundingClientRect();
+    return 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + (a.width / b.width) + ')';
+  }
+
+  function openViewer() {
+    if (!viewer) buildViewer();
+    if (viewer.open || typeof viewer.showModal !== 'function') return;
+    vIndex = current;
+    paintViewer(false, 0);
+    viewer.showModal();
+    document.documentElement.classList.add('menu-open'); // 和菜单一样锁住背后的滚动
+    if (D.motionOK() && vShot.animate) {
+      vShot.animate([{ transform: overMain() }, { transform: 'none' }], { duration: 440, easing: EASE_MOVE });
+    }
+  }
+
+  function closeViewer() {
+    if (!viewer || !viewer.open || closing) return;
+    // 先把页面上的大图换成正在看的那张，缩回去时才对得上
+    show(vIndex, false);
+    var done = function () {
+      closing = null;
+      viewer.classList.remove('is-closing');
+      viewer.close();
+      document.documentElement.classList.remove('menu-open');
+    };
+    if (!D.motionOK() || !vShot.animate) {
+      done();
+      return;
+    }
+    viewer.classList.add('is-closing');
+    closing = vShot.animate([{ transform: 'none' }, { transform: overMain() }], { duration: 340, easing: EASE_MOVE, fill: 'forwards' });
+    closing.finished.then(function () {
+      var anim = closing;
+      done();
+      anim.cancel();
+    }, done);
+  }
+
   setup.tags.forEach(function (tag) {
     var chip = D.el('a', 'chip', tag);
     chip.href = D.tagUrl(tag);
@@ -168,6 +323,7 @@
     var link = D.el('a', 'btn', '去看看');
     link.insertAdjacentHTML('beforeend', D.ARROW_ICON);
     link.href = '#';
+    link.dataset.soon = '购买链接还没接上';
     link.setAttribute('aria-label', '去看看：' + item.name);
     li.appendChild(thumb);
     li.appendChild(text);
@@ -221,6 +377,20 @@
     return (score(b) - score(a)) || (a.idx - b.idx);
   }).slice(0, 4).forEach(function (other) {
     $('similar').appendChild(D.card(other, 4 / 5));
+  });
+
+  // ---------- 上一张、下一张：按收录顺序，首尾相接 ----------
+  [[-1, 'prev', '上一张'], [1, 'next', '下一张']].forEach(function (dir) {
+    var other = D.SETUPS[(setup.idx + dir[0] + D.SETUPS.length) % D.SETUPS.length];
+    var link = D.el('a', 'pager__link pager__link--' + dir[1]);
+    link.href = D.detailUrl(other);
+    var hint = D.el('span', 'path pager__hint', dir[2]);
+    var title = D.el('span', 'pager__title', other.title);
+    var arrow = D.ARROW_ICON;
+    link.appendChild(hint);
+    link.appendChild(title);
+    link.insertAdjacentHTML(dir[0] < 0 ? 'afterbegin' : 'beforeend', arrow);
+    $('pager').appendChild(link);
   });
 
   var similarLink = $('similar-link');

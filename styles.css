@@ -210,6 +210,26 @@ main:focus {
   line-height: 1;
 }
 
+/* 窄屏上才出现的菜单按钮 */
+.menu-btn {
+  flex: none;
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 160ms var(--ease-out);
+}
+
+.menu-btn:active {
+  transform: scale(0.94);
+}
+
 /* ---------- 按钮 ---------- */
 
 .btn {
@@ -722,6 +742,44 @@ a.shot:active {
   color: #c9c9d1;
 }
 
+.shot__label {
+  transition: opacity 180ms ease;
+}
+
+/* 悬停时浮出的概况：平时藏着，见下面悬停那一节 */
+.shot__peek {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  max-width: calc(100% - 20px);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(6px);
+  transition: opacity 180ms ease, transform 240ms var(--ease-out);
+}
+
+@media (hover: none) {
+  .shot__peek {
+    display: none;
+  }
+}
+
+::selection {
+  background: var(--ink);
+  color: #ffffff;
+}
+
 .tag-3d {
   position: absolute;
   top: 12px;
@@ -806,6 +864,42 @@ a.shot:active {
 .empty .btn,
 .empty .link-underline {
   margin-top: 12px;
+}
+
+/* 空状态上面的小场景，由 sketch.js 的 blank 生成 */
+.empty__art {
+  --shot-bg: var(--panel);
+  width: min(260px, 70vw);
+  aspect-ratio: 160 / 104;
+  margin-bottom: 16px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.empty .path {
+  font-size: 12px;
+}
+
+.sk-text {
+  fill: currentColor;
+  stroke: none;
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 600;
+}
+
+/* 空着的位置：虚线，慢慢地走 */
+.sk-wait {
+  stroke-dasharray: 3 3;
+  stroke-opacity: 0.55;
+}
+
+@keyframes wait {
+  to {
+    stroke-dashoffset: -12;
+  }
 }
 
 .more {
@@ -1020,6 +1114,39 @@ a.shot:active {
     opacity: 0;
     transform: scale(0.4);
   }
+}
+
+/* 点大图可以放大查看 */
+.gallery__main {
+  cursor: zoom-in;
+}
+
+.zoom-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--ink);
+  cursor: zoom-in;
+  transition: transform 160ms var(--ease-out), background-color 150ms ease, color 150ms ease;
+}
+
+.zoom-btn::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+
+.zoom-btn:active {
+  transform: scale(0.92);
 }
 
 .gallery__main .tag-3d {
@@ -1395,6 +1522,66 @@ a.shot:active {
   aspect-ratio: 4 / 5;
 }
 
+/* 详情页最底下：上一张、下一张 */
+.pager {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-bottom: var(--gap-section);
+}
+
+.pager__link {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 88px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 160ms var(--ease-out);
+}
+
+.pager__link .arrow {
+  grid-row: 1 / span 2;
+}
+
+.pager__link--prev .arrow {
+  transform: scaleX(-1);
+}
+
+.pager__link--next {
+  grid-template-columns: minmax(0, 1fr) auto;
+  text-align: right;
+}
+
+.pager__link--next .arrow {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.pager__link--next .pager__hint,
+.pager__link--next .pager__title {
+  grid-column: 1;
+}
+
+.pager__hint {
+  font-size: 12px;
+}
+
+.pager__title {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pager__link:active {
+  transform: scale(0.985);
+}
+
 /* ---------- 弹层 ---------- */
 
 .dialog {
@@ -1449,6 +1636,276 @@ a.shot:active {
 
 .dialog .btn {
   margin-top: 8px;
+}
+
+/* ---------- 放大查看 ---------- */
+
+.viewer[open] {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: env(safe-area-inset-top, 0px) max(var(--pad), env(safe-area-inset-right, 0px)) max(20px, env(safe-area-inset-bottom, 0px)) max(var(--pad), env(safe-area-inset-left, 0px));
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.viewer::backdrop {
+  background: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  opacity: 1;
+  transition: opacity 300ms ease;
+}
+
+@starting-style {
+  .viewer[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.viewer.is-closing::backdrop {
+  opacity: 0;
+}
+
+.viewer__bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 72px;
+}
+
+.viewer__count {
+  font-size: 12px;
+}
+
+.viewer__stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+}
+
+/* 画面尽量大，但宽高比固定 3:2，上下留出按钮栏的位置 */
+.viewer__shot {
+  justify-self: center;
+  width: min(100%, calc((100dvh - 112px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 1.5));
+  aspect-ratio: 3 / 2;
+  border-radius: 22px;
+  transform-origin: 0 0;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.viewer__shot .sketch {
+  stroke-width: 1.6;
+}
+
+.viewer__btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--chip);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 160ms var(--ease-out), opacity 200ms ease;
+}
+
+.viewer__btn:active {
+  transform: scale(0.92);
+}
+
+/* 按钮和计数淡入，关的时候先淡出，只留画面缩回去 */
+.viewer__bar,
+.viewer__nav {
+  transition: opacity 220ms ease 120ms;
+}
+
+@starting-style {
+  .viewer[open] .viewer__bar,
+  .viewer[open] .viewer__nav {
+    opacity: 0;
+  }
+}
+
+.viewer.is-closing .viewer__bar,
+.viewer.is-closing .viewer__nav {
+  opacity: 0;
+  transition-delay: 0ms;
+  transition-duration: 120ms;
+}
+
+/* ---------- 窄屏菜单 ---------- */
+
+/* 面板贴着屏幕顶部，展开时像是头部往下长出来：
+   裁剪框一开始只露出头部那一条，然后往下打开 */
+.menu {
+  position: fixed;
+  inset: 0 0 auto;
+  width: 100%;
+  max-width: none;
+  max-height: 100dvh;
+  margin: 0;
+  padding: env(safe-area-inset-top, 0px) max(var(--pad), env(safe-area-inset-right, 0px)) 24px max(var(--pad), env(safe-area-inset-left, 0px));
+  border: 0;
+  border-radius: 0 0 24px 24px;
+  background: #ffffff;
+  color: var(--ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  clip-path: inset(0 0 calc(100% - 72px - env(safe-area-inset-top, 0px)) 0 round 0 0 24px 24px);
+  transition: clip-path 380ms var(--ease-move), overlay 380ms allow-discrete, display 380ms allow-discrete;
+}
+
+.menu[open] {
+  clip-path: inset(0 0 0 0 round 0 0 24px 24px);
+}
+
+@starting-style {
+  .menu[open] {
+    clip-path: inset(0 0 calc(100% - 72px - env(safe-area-inset-top, 0px)) 0 round 0 0 24px 24px);
+  }
+}
+
+.menu::backdrop {
+  background: rgba(17, 17, 17, 0);
+  transition: background-color 300ms ease, overlay 380ms allow-discrete, display 380ms allow-discrete;
+}
+
+.menu[open]::backdrop {
+  background: rgba(17, 17, 17, 0.32);
+}
+
+@starting-style {
+  .menu[open]::backdrop {
+    background: rgba(17, 17, 17, 0);
+  }
+}
+
+.menu-open {
+  overflow: hidden;
+}
+
+.menu__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+}
+
+.menu__head .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.menu .menu-btn {
+  display: grid;
+}
+
+/* 关闭按钮：两条横线转成一个叉 */
+.menu__bar {
+  transform-box: view-box;
+  transform-origin: 10px 10px;
+  transition: transform 320ms var(--ease-out) 80ms;
+}
+
+.menu__bar--a {
+  transform: rotate(45deg) translateY(3px);
+}
+
+.menu__bar--b {
+  transform: rotate(-45deg) translateY(-3px);
+}
+
+@starting-style {
+  .menu[open] .menu__bar {
+    transform: none;
+  }
+}
+
+.menu__main {
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.menu__main a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  border-bottom: 1px solid var(--line);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.menu__main a[aria-current='page']::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.menu__aux {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-top: 12px;
+}
+
+.menu__aux a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--body);
+}
+
+.menu__login {
+  width: 100%;
+  margin-top: 16px;
+}
+
+/* 面板里的内容跟在裁剪框后面依次落下来 */
+.menu__main a,
+.menu__aux,
+.menu__login {
+  transition: opacity 260ms ease, translate 420ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 40ms + 70ms);
+}
+
+@starting-style {
+  .menu[open] .menu__main a,
+  .menu[open] .menu__aux,
+  .menu[open] .menu__login {
+    opacity: 0;
+    translate: 0 -10px;
+  }
 }
 
 /* ---------- 提示条 ---------- */
@@ -1508,8 +1965,15 @@ a.shot:active {
     color: var(--ink);
   }
 
-  .search__clear:hover {
+  .search__clear:hover,
+  .menu-btn:hover,
+  .viewer__btn:hover {
     background: #e9e9e9;
+  }
+
+  .zoom-btn:hover {
+    background: var(--ink);
+    color: #ffffff;
   }
 
   .sort:hover {
@@ -1526,6 +1990,28 @@ a.shot:active {
 
   a.shot:hover .shot__art {
     transform: scale(1.035);
+  }
+
+  a.shot:hover .shot__label {
+    opacity: 0;
+  }
+
+  a.shot:hover .shot__peek {
+    opacity: 1;
+    transform: none;
+  }
+
+  .pager__link:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .pager__link--next:hover .arrow {
+    transform: translateX(3px);
+  }
+
+  .pager__link--prev:hover .arrow {
+    transform: scaleX(-1) translateX(3px);
   }
 
   /* 有鼠标时，收藏按钮平时收起来，指到卡片上、键盘走到它或者已经收藏了才出现 */
@@ -1596,6 +2082,57 @@ a.shot:active {
   }
 }
 
+/* 窄屏头部：只留品牌和菜单按钮，其余链接收进菜单 */
+@media (max-width: 719px) {
+  /* 放大查看：画面占满宽度，左右翻页按钮挪到下面 */
+  .viewer__stage {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    align-content: center;
+    gap: 20px 12px;
+    /* 按钮栏占了上面一截，往上提一点，看起来才在正中 */
+    padding-bottom: 56px;
+  }
+
+  .viewer__shot {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 100%;
+  }
+
+  .viewer__nav--prev {
+    grid-row: 2;
+    justify-self: end;
+    align-self: start;
+  }
+
+  .viewer__nav--next {
+    grid-row: 2;
+    justify-self: start;
+    align-self: start;
+  }
+
+  .site-header {
+    flex-wrap: nowrap;
+  }
+
+  .site-header > .nav > a:not(.brand),
+  .site-header > .nav--aux {
+    display: none;
+  }
+
+  .site-header > .menu-btn {
+    display: grid;
+  }
+
+  /* 赞助位在窄屏上不用撑那么高 */
+  .sponsor {
+    max-width: none;
+    min-height: 0;
+    gap: 12px;
+  }
+}
+
 @media (max-width: 480px) {
   .nav {
     gap: 0 12px;
@@ -1652,6 +2189,22 @@ a.shot:active {
 
   html {
     scroll-behavior: smooth;
+  }
+
+  /* 空状态出现时，小场景先浮上来，虚线一直慢慢地走 */
+  .empty:not([hidden]) .empty__art {
+    animation: rise 560ms var(--ease-out) backwards;
+  }
+
+  .empty:not([hidden]) .empty__title,
+  .empty:not([hidden]) .empty__desc,
+  .empty:not([hidden]) .btn,
+  .empty:not([hidden]) .link-underline {
+    animation: fade 400ms ease 120ms backwards;
+  }
+
+  .sk-wait {
+    animation: wait 2.4s linear infinite;
   }
 }
 
@@ -1730,6 +2283,14 @@ a.shot:active {
     transform: none;
   }
 
+  .pager__link--next:hover .arrow {
+    transform: none;
+  }
+
+  .pager__link--prev:hover .arrow {
+    transform: scaleX(-1);
+  }
+
   a.shot:hover .shot__art,
   .btn:hover .arrow,
   .similar__head a:hover .arrow,
@@ -1738,6 +2299,45 @@ a.shot:active {
   }
 
   .chips__active {
+    transition: none;
+  }
+
+  .pager__link:active,
+  .shot__peek,
+  .menu-btn:active,
+  .zoom-btn:active,
+  .viewer__btn:active {
+    transform: none;
+  }
+
+  .menu,
+  .menu[open] {
+    clip-path: none;
+    transition: opacity 200ms ease, overlay 200ms allow-discrete, display 200ms allow-discrete;
+  }
+
+  .menu {
+    opacity: 0;
+  }
+
+  .menu[open] {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .menu[open] {
+      opacity: 0;
+    }
+  }
+
+  .menu__bar {
+    transition: none;
+  }
+
+  .menu__main a,
+  .menu__aux,
+  .menu__login {
+    translate: none;
     transition: none;
   }
 

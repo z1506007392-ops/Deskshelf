@@ -498,6 +498,47 @@
     return svg({ x: 100 - w / 2, y: 72 - h / 2, w: w, h: h }, out.join(''), 'xMidYMid slice');
   }
 
+  // 空状态的小场景：empty 是搜不到结果（桌上空着，显示器的位置画一圈虚线），
+  // missing 是找不到这张桌搭（东西装箱了，墙上挂着 404）
+  function blank(kind) {
+    var top = 70;
+    var out = [
+      rect(-20, 100, 240, 40, 0, 'sk-floor'),
+      line(-20, 100, 220, 100, 'sk-soft'),
+      line(56, top + 3, 56, 100), line(144, top + 3, 144, 100),
+      rect(50, top, 100, 3, 1.2, 'sk-fill')
+    ];
+    if (kind === 'missing') {
+      out.push(
+        // 墙上的框
+        rect(124, 18, 34, 24, 1.5, 'sk-fill'),
+        '<text x="141" y="33.5" text-anchor="middle" class="sk-text">404</text>',
+        // 桌上的纸箱：箱体、两片翻开的盖子、封箱带
+        path('M80 ' + top + 'v-18h40v18z', 'sk-fill'),
+        path('M80 52l-6-7h26l2 7M120 52l6-7h-26', 'sk-fill'),
+        path('M100 52v8', 'sk-soft'),
+        rect(88, 60, 10, 5, 0.6, 'sk-tone'),
+        // 箱子旁边倒着一盏台灯
+        path('M128 ' + top + 'h12M131 ' + top + 'l9-8 7 2', ''),
+        path('M146 60l6 1.5-1 5-6-1.5z', 'sk-fill')
+      );
+    } else {
+      out.push(
+        // 墙上的便利贴，写着一个问号
+        '<g transform="rotate(-5 66 30)">' + rect(58, 22, 16, 16, 1, 'sk-tone') +
+          '<text x="66" y="34" text-anchor="middle" class="sk-text">?</text></g>',
+        // 显示器、键盘该在的地方只有虚线
+        rect(78, 38, 44, 26, 2, 'sk-wait'),
+        path('M100 64v6', 'sk-wait'),
+        rect(84, top - 3, 32, 3, 1.2, 'sk-wait'),
+        // 只剩一个杯子
+        path('M130 ' + top + 'v-7h7v7z', 'sk-fill'),
+        path('M137 ' + (top - 5.5) + 'h1.4a1.7 1.7 0 0 1 0 3.4h-1.4')
+      );
+    }
+    return svg({ x: 20, y: 6, w: 160, h: 104 }, out.join(''));
+  }
+
   var ICONS = {
     '桌子': 'M3 8h18v2.5H3zM5.5 10.5V19M18.5 10.5V19',
     '显示器': 'M3.5 5h17v10.5h-17zM12 15.5V19M8.5 19h7',
@@ -521,5 +562,5 @@
       (ICONS[kind] || 'M5 8l7-4 7 4v8l-7 4-7-4zM5 8l7 4 7-4M12 12v8') + '"></path></svg>';
   }
 
-  window.DeskSketch = { front: front, top: top, icon: icon, spots: spots };
+  window.DeskSketch = { front: front, top: top, icon: icon, spots: spots, blank: blank };
 })();

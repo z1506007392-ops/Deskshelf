@@ -33,6 +33,9 @@
     <a href="#">赞助</a>
     <button type="button" class="btn btn--dark" data-login>登录</button>
   </nav>
+  <button type="button" class="menu-btn" id="menu-btn" aria-label="打开菜单" aria-haspopup="dialog" aria-expanded="false">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 7h14M3 13h14"></path></svg>
+  </button>
 </header>
 
 <nav class="crumbs" aria-label="面包屑">
@@ -44,8 +47,10 @@
 <main id="main" tabindex="-1">
 
 <div class="empty" id="missing" hidden>
+  <div class="empty__art" id="missing-art" aria-hidden="true"></div>
   <p class="path" id="missing-path"></p>
-  <p class="empty__title">没有找到这张桌搭，可能已经下架或者链接写错了。</p>
+  <p class="empty__title">没有找到这张桌搭</p>
+  <p class="empty__desc">可能已经下架，或者链接写错了。</p>
   <a class="link-underline" href="index.html">回到全部桌搭</a>
 </div>
 
@@ -80,7 +85,7 @@
           <p class="creator__note">经授权收录 · 来自小红书</p>
         </div>
       </div>
-      <a class="link-underline" href="#">查看原帖
+      <a class="link-underline" href="#" data-soon="原帖链接还没接上">查看原帖
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"></path></svg>
       </a>
     </div>
@@ -117,7 +122,7 @@
     <p class="path">/3d · 摆一摆</p>
     <h2 id="replica-title">把这张桌面搬进 3D，再换成你家的尺寸。</h2>
     <p class="prose" id="replica-desc"></p>
-    <a class="btn btn--dark btn--lg btn--strong" href="#">打开 3D 小工具<svg class="arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7h9M8 3.5L11.5 7 8 10.5"></path></svg></a>
+    <a class="btn btn--dark btn--lg btn--strong" href="#" data-soon="3D 小工具还在接入，先看看上面的布局">打开 3D 小工具<svg class="arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7h9M8 3.5L11.5 7 8 10.5"></path></svg></a>
   </div>
   <div class="replica__art">
     <svg id="replica-svg" viewBox="0 0 520 370" fill="none" stroke="#111111" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" role="img" aria-label="等距视角的桌面线稿示意">
@@ -149,6 +154,8 @@
   </div>
   <div class="similar__grid" id="similar"></div>
 </section>
+
+<nav class="pager" id="pager" aria-label="上一张和下一张桌搭"></nav>
 
 </div>
 

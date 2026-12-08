@@ -139,9 +139,11 @@
     });
   }
 
-  // 新出现的卡片依次浮上来。只在首屏和「加载更多」时用，筛选时不用
-  function appear(nodes) {
-    if (!nodes.length || !nodes[0].animate) return;
+  // 新出现的卡片依次浮上来。只在首屏和「加载更多」时用，筛选时不用。
+  // 已经在屏幕里的马上播；还在下面的先记着，滚到它时再播，免得动画在看不见的地方就播完了
+  var waiting = null;
+
+  function float(nodes) {
     var gentle = !D.motionOK();
     nodes.forEach(function (node, i) {
       node.animate(
@@ -151,6 +153,42 @@
         { duration: gentle ? 200 : 520, delay: gentle ? 0 : Math.min(i, 11) * 45, easing: EASE_OUT, fill: 'backwards' }
       );
     });
+  }
+
+  function appear(nodes) {
+    if (!nodes.length || !nodes[0].animate) return;
+    var now = [];
+    var later = [];
+    nodes.forEach(function (node) {
+      (node.getBoundingClientRect().top < window.innerHeight ? now : later).push(node);
+    });
+    float(now);
+    if (!later.length || !('IntersectionObserver' in window)) return;
+    if (!waiting) {
+      waiting = new IntersectionObserver(function (entries) {
+        // 同一次滚动里一起进来的几张，按从上到下、从左到右排好再依次播
+        var batch = entries.filter(function (entry) {
+          return entry.isIntersecting;
+        }).map(function (entry) {
+          waiting.unobserve(entry.target);
+          return entry.target;
+        }).sort(function (a, b) {
+          var ra = a.getBoundingClientRect();
+          var rb = b.getBoundingClientRect();
+          return (ra.top - rb.top) || (ra.left - rb.left);
+        });
+        float(batch);
+      }, { rootMargin: '0px 0px 40px 0px' }); // 刚要进屏幕时就开始，不会先露出一截再闪一下
+    }
+    later.forEach(function (node) {
+      waiting.observe(node);
+    });
+  }
+
+  // 筛选、排序时卡片整体换位，还没播的进场就不播了
+  function stopWaiting() {
+    if (waiting) waiting.disconnect();
+    waiting = null;
   }
 
   // ---------- 分类胶囊 ----------
@@ -186,6 +224,7 @@
         $grid.appendChild(node);
       });
     } else {
+      stopWaiting();
       $grid.replaceChildren.apply($grid, nodes);
     }
     nameCards();
@@ -330,6 +369,8 @@
     state.shown += PAGE_STEP;
     appear(render(true));
   });
+
+  document.getElementById('empty-art').innerHTML = window.DeskSketch.blank('empty');
 
   // ---------- 首次渲染 ----------
 
