@@ -18,11 +18,11 @@
 <div class="wrap">
 
 <header class="site-header">
-  <nav class="nav" aria-label="主导航">
-    <a class="brand" href="index.html" translate="no">
-      <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="17" height="17" rx="4"></rect><path d="M2.5 13h17"></path><path d="M7 13V8.5h5V13"></path></svg>
-      deskshelf
-    </a>
+  <a class="brand" href="index.html" translate="no">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="17" height="17" rx="4"></rect><path d="M2.5 13h17"></path><path d="M7 13V8.5h5V13"></path></svg>
+    deskshelf
+  </a>
+  <nav class="nav nav--main" aria-label="主导航">
     <a href="index.html" aria-current="page">桌搭</a>
     <a href="#">好物<span class="badge-new">New</span></a>
     <a href="#replica">3D 摆一摆<span class="badge-new">New</span></a>
@@ -31,8 +31,8 @@
     <a href="#">投稿</a>
     <a href="#">关于</a>
     <a href="#">赞助</a>
-    <button type="button" class="btn btn--dark" data-login>登录</button>
   </nav>
+  <button type="button" class="btn btn--dark btn--sm site-header__login" data-login>登录</button>
 </header>
 
 <nav class="crumbs" aria-label="面包屑">
@@ -81,14 +81,11 @@
         </div>
       </div>
       <a class="link-underline" href="#">查看原帖
-        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"></path></svg>
+        <svg class="arrow arrow--out" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"></path></svg>
       </a>
     </div>
 
-    <div class="tags">
-      <p class="path">/tags</p>
-      <div class="chips" id="setup-tags"></div>
-    </div>
+    <div class="chips" id="setup-tags"></div>
 
     <div class="actions">
       <a class="btn btn--dark btn--lg btn--strong" id="to-replica" href="#replica">
@@ -105,8 +102,7 @@
 
 <section class="section items-section" aria-labelledby="items-title">
   <div class="items-section__intro">
-    <p class="path" id="items-count">/items</p>
-    <h2 id="items-title">同款清单</h2>
+    <h2 id="items-title">同款清单<span class="count" id="items-count"></span></h2>
     <p>这张桌面上出现的东西，按从大到小列好。点「去看看」跳到购买页。</p>
   </div>
   <ul class="items" id="items"></ul>
@@ -114,7 +110,6 @@
 
 <section class="section replica" id="replica" aria-labelledby="replica-title">
   <div class="replica__text">
-    <p class="path">/3d · 摆一摆</p>
     <h2 id="replica-title">把这张桌面搬进 3D，再换成你家的尺寸。</h2>
     <p class="prose" id="replica-desc"></p>
     <a class="btn btn--dark btn--lg btn--strong" href="#">打开 3D 小工具<svg class="arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7h9M8 3.5L11.5 7 8 10.5"></path></svg></a>
@@ -160,6 +155,8 @@
     <p>© 2026 deskshelf · 图片版权归原作者，均已获授权或链接至原帖</p>
     <nav class="nav" aria-label="页脚">
       <a href="#">投稿说明</a>
+      <a href="#">关于</a>
+      <a href="#">赞助</a>
       <a href="#">版权与下架</a>
       <a href="#">隐私政策</a>
     </nav>

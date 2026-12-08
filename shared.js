@@ -98,6 +98,9 @@
   var ARROW_ICON =
     '<svg class="arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7h9M8 3.5L11.5 7 8 10.5"></path></svg>';
 
+  var EXTERNAL_ICON =
+    '<svg class="arrow arrow--out" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"></path></svg>';
+
   var BOOKMARK_ICON =
     '<svg width="12" height="14" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M2 1.5h10v13L7 11l-5 3.5z"></path></svg>';
 
@@ -206,19 +209,23 @@
       tag.innerHTML = CUBE_ICON + '<span><span class="tag-3d__more">可 </span>3D<span class="tag-3d__more"> 复刻</span></span>';
       shot.appendChild(tag);
     }
-    shot.appendChild(el('span', 'shot__label', '占位图 · ' + it.cat));
+    shot.appendChild(el('span', 'shot__label', it.items.length + ' 件同款'));
 
+    // 标题在前，路径作为第二行的小字；标题和图是同一个链接，键盘只停一次
     var meta = el('div', 'card__meta');
-    var path = el('a', 'card__path', '/setups/' + it.slug);
-    path.href = detailUrl(it);
-    path.tabIndex = -1; // 和上面的图是同一个链接，键盘只停一次
+    var title = el('a', 'card__title', it.title);
+    title.href = detailUrl(it);
+    title.tabIndex = -1;
+    title.setAttribute('aria-hidden', 'true');
+    var path = el('p', 'card__path', '/setups/' + it.slug);
     var by = el('span', 'card__by');
     var avatar = el('span', 'avatar', it.by.charAt(0));
     avatar.setAttribute('aria-hidden', 'true');
     by.appendChild(avatar);
     by.appendChild(document.createTextNode(it.by));
-    meta.appendChild(path);
+    meta.appendChild(title);
     meta.appendChild(by);
+    meta.appendChild(path);
 
     // 卡片右上角的快速收藏。和图是并列的两个控件，不嵌在链接里面
     var save = el('button', 'card__save');
@@ -372,6 +379,7 @@
     DARK: DARK,
     SETUPS: SETUPS,
     ARROW_ICON: ARROW_ICON,
+    EXTERNAL_ICON: EXTERNAL_ICON,
     el: el,
     find: find,
     detailUrl: detailUrl,

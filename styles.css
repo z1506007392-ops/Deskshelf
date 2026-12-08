@@ -24,11 +24,19 @@
   --body: #333333;
   --muted: #555555;
   --line: #eaeaea;
+  --line-strong: #d4d4d4;
   --border: #8a8a8a;
   --chip: #f3f3f3;
+  --chip-hover: #e9e9e9;
   --panel: #f6f6f4;
   --accent: #e8542a;
   --accent-ink: #1a0a05;
+  /* 圆角按层级分档：小角标 → 控件 → 缩略图 → 卡片 → 大图和面板 */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-xl: 24px;
   --pad: clamp(16px, 2.8vw, 40px);
   --gap-section: clamp(48px, 6vw, 88px);
   --cjk: 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC';
@@ -158,9 +166,18 @@ main:focus {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 4px 24px;
+  gap: 0 28px;
   padding: 14px 0;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .nav {
@@ -172,6 +189,7 @@ main:focus {
 
 .nav--aux {
   gap: 0 24px;
+  margin-left: auto;
 }
 
 .nav a {
@@ -192,16 +210,9 @@ main:focus {
   font-weight: 600;
 }
 
-.nav .brand {
-  gap: 8px;
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
 .badge-new {
   padding: 3px 5px;
-  border-radius: 5px;
+  border-radius: var(--r-xs);
   background: var(--accent);
   color: var(--accent-ink);
   font-family: var(--mono);
@@ -237,6 +248,10 @@ main:focus {
 .btn--dark {
   background: var(--ink);
   color: #ffffff;
+}
+
+.btn--sm {
+  padding: 0 18px;
 }
 
 .btn--lg {
@@ -307,18 +322,13 @@ main:focus {
 .sponsor {
   flex: 1 1 260px;
   max-width: 340px;
-  min-height: 156px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 20px;
-  padding: 18px 20px;
+  gap: 6px;
+  padding: 18px 20px 6px;
   border: 1.5px dashed var(--border);
-  border-radius: 18px;
-}
-
-.sponsor .path {
-  font-size: 12px;
+  border-radius: var(--r-lg);
 }
 
 .sponsor__title {
@@ -501,8 +511,8 @@ main:focus {
   flex: none;
   margin-right: 8px;
   padding: 2px 7px;
-  border: 1px solid #dcdcdc;
-  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-xs);
   font-family: var(--mono);
   font-size: 11px;
   line-height: 1.4;
@@ -637,7 +647,7 @@ main:focus {
   --shot-bg: #ededeb;
   position: relative;
   display: block;
-  border-radius: 18px;
+  border-radius: var(--r-lg);
   overflow: hidden;
   background: var(--shot-bg);
   color: var(--ink);
@@ -730,7 +740,7 @@ a.shot:active {
   align-items: center;
   gap: 6px;
   padding: 6px 9px;
-  border-radius: 8px;
+  border-radius: var(--r-xs);
   background: #ffffff;
   color: var(--ink);
   font-family: var(--mono);
@@ -739,19 +749,21 @@ a.shot:active {
   line-height: 1;
 }
 
+/* 卡片下方：第一行标题和博主，第二行是这张桌搭的路径 */
 .card__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px 12px;
-  padding: 10px 2px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 2px 12px;
+  padding: 12px 2px 0;
 }
 
-.card__path {
-  font-family: var(--mono);
-  font-size: 12px;
-  overflow-wrap: anywhere;
+.card__title {
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: -0.005em;
   transition: color 150ms ease;
 }
 
@@ -759,8 +771,17 @@ a.shot:active {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 21px;
   font-size: 12px;
   color: var(--muted);
+}
+
+.card__path {
+  grid-column: 1 / -1;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
 }
 
 .avatar {
@@ -771,7 +792,7 @@ a.shot:active {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #ededed;
+  background: var(--chip);
   color: var(--ink);
   font-size: 10px;
   font-weight: 600;
@@ -831,9 +852,9 @@ a.shot:active {
 }
 
 .site-footer__lead {
-  max-width: 20em;
-  font-size: clamp(24px, 3.4vw, 44px);
-  line-height: 1.25;
+  max-width: 22em;
+  font-size: clamp(22px, 2.8vw, 36px);
+  line-height: 1.3;
   font-weight: 600;
   letter-spacing: -0.015em;
   text-wrap: balance;
@@ -894,7 +915,7 @@ a.shot:active {
 
 .gallery__main {
   aspect-ratio: 3 / 2;
-  border-radius: 22px;
+  border-radius: var(--r-xl);
 }
 
 /* 大图上线条相应粗一点 */
@@ -967,7 +988,7 @@ a.shot:active {
   width: max-content;
   max-width: 220px;
   padding: 7px 11px;
-  border-radius: 9px;
+  border-radius: var(--r-sm);
   background: var(--ink);
   color: #ffffff;
   font: 500 12px/1.3 var(--sans);
@@ -1043,7 +1064,7 @@ a.shot:active {
   aspect-ratio: 4 / 3;
   padding: 0;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--r-md);
   font: inherit;
   cursor: pointer;
   transition: box-shadow 200ms ease, transform 160ms var(--ease-out);
@@ -1100,8 +1121,8 @@ a.shot:active {
   justify-content: space-between;
   gap: 8px 16px;
   padding: 14px 16px;
-  border: 1px solid #e2e2e2;
-  border-radius: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
 }
 
 .creator__who {
@@ -1119,16 +1140,6 @@ a.shot:active {
 .creator__note {
   font-size: 12px;
   color: var(--muted);
-}
-
-.tags {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.tags .path {
-  font-size: 12px;
 }
 
 .actions {
@@ -1182,6 +1193,20 @@ a.shot:active {
   gap: 10px;
 }
 
+.items-section h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.count {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
 .items-section__intro p:last-child {
   max-width: 24em;
   font-size: 14px;
@@ -1213,7 +1238,7 @@ a.shot:active {
   position: absolute;
   inset: 0 -12px;
   z-index: -1;
-  border-radius: 14px;
+  border-radius: var(--r-md);
   background: var(--panel);
   opacity: 0;
   transition: opacity 150ms ease;
@@ -1254,7 +1279,7 @@ a.shot:active {
   place-items: center;
   width: 56px;
   height: 56px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   color: var(--ink);
 }
 
@@ -1275,6 +1300,19 @@ a.shot:active {
   color: var(--muted);
 }
 
+/* 「去看看」：一列六个，用不带框的文字链接，让物品名本身成为这一行的重点 */
+.item__go {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 2px 0 12px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: color 150ms ease;
+}
+
 .replica {
   display: flex;
   flex-wrap: wrap;
@@ -1282,7 +1320,7 @@ a.shot:active {
   gap: 24px 48px;
   padding: clamp(24px, 4vw, 56px);
   background: var(--panel);
-  border-radius: 28px;
+  border-radius: var(--r-xl);
   scroll-margin-top: 24px;
 }
 
@@ -1401,7 +1439,7 @@ a.shot:active {
   width: min(360px, calc(100vw - 32px));
   padding: 24px;
   border: 0;
-  border-radius: 22px;
+  border-radius: var(--r-xl);
   color: var(--ink);
   overscroll-behavior: contain;
   opacity: 0;
@@ -1503,13 +1541,18 @@ a.shot:active {
     transform: translateX(-3px);
   }
 
+  .item__go:hover .arrow--out,
+  .link-underline:hover .arrow--out {
+    transform: translate(2px, -2px);
+  }
+
   .chip:hover {
-    background: #e9e9e9;
+    background: var(--chip-hover);
     color: var(--ink);
   }
 
   .search__clear:hover {
-    background: #e9e9e9;
+    background: var(--chip-hover);
   }
 
   .sort:hover {
@@ -1551,7 +1594,7 @@ a.shot:active {
   }
 
   .thumb:not([aria-pressed='true']):hover {
-    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #cfcfcf;
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--line-strong);
   }
 }
 
@@ -1596,15 +1639,76 @@ a.shot:active {
   }
 }
 
+/* 手机：第一行品牌和登录，第二行三个主栏目；投稿、关于、赞助收进页脚 */
+@media (max-width: 640px) {
+  .site-header {
+    gap: 0 16px;
+    padding: 6px 0 0;
+  }
+
+  .nav--main {
+    order: 3;
+    width: 100%;
+    gap: 0 22px;
+  }
+
+  .nav--aux {
+    display: none;
+  }
+
+  .site-header__login {
+    margin-left: auto;
+  }
+
+  .hero {
+    padding-top: 28px;
+  }
+
+  /* 赞助位压成一行，不把桌搭挤到第二屏 */
+  .sponsor {
+    max-width: none;
+    min-height: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 16px;
+    padding: 10px 16px;
+    border-radius: var(--r-md);
+  }
+
+  .sponsor__desc {
+    margin-top: 0;
+  }
+}
+
 @media (max-width: 480px) {
   .nav {
     gap: 0 12px;
+  }
+
+  .nav--main {
+    gap: 0 20px;
   }
 }
 
 /* 两列瀑布流：卡片很窄，角标缩成「3D」，线条和热点都收细一点 */
 @media (max-width: 519px) {
   .card .tag-3d__more {
+    display: none;
+  }
+
+  /* 窄卡片：标题一行、博主一行，路径省掉 */
+  .card__meta {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 10px;
+  }
+
+  .card__title {
+    font-size: 14px;
+  }
+
+  .card__path {
     display: none;
   }
 
@@ -1731,6 +1835,8 @@ a.shot:active {
   }
 
   a.shot:hover .shot__art,
+  .item__go:hover .arrow--out,
+  .link-underline:hover .arrow--out,
   .btn:hover .arrow,
   .similar__head a:hover .arrow,
   .crumbs a:hover .arrow {
