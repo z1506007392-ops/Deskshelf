@@ -11,7 +11,7 @@
   }
 
   var slug = new URLSearchParams(window.location.search).get('slug');
-  // 不带 slug 时显示第一张，导航里的「3D 摆一摆」就是这样进来的
+  // 不带 slug 时显示第一张
   var setup = slug == null ? D.SETUPS[0] : D.find(slug);
 
   if (!setup) {
@@ -198,6 +198,10 @@
   replica.hidden = !setup.d3;
   $('to-replica').hidden = !setup.d3;
   if (setup.d3) {
+    // 两个入口都打开 3D 小工具，并带上这张桌搭
+    var buildUrl = 'build.html?slug=' + encodeURIComponent(setup.slug);
+    $('to-replica').href = buildUrl;
+    $('open-3d').href = buildUrl;
     $('replica-desc').textContent =
       '这套桌搭的布局已经复刻好：' + setup.width + ' × ' + setup.depth + ' cm 桌面，' +
       setup.items.length + ' 件物品各就各位。拖一拖、换一换、量一量，看看放到你家合不合适。';

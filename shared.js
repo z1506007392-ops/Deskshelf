@@ -409,7 +409,7 @@
   });
 
   // ---------- 还没做好的入口 ----------
-  // 原帖、购买链接和 3D 小工具都还没接上，点了以后用提示条说明，而不是跳到页首或毫无反应
+  // 原帖和购买链接还没接上，点了以后用提示条说明，而不是跳到页首或毫无反应
   document.addEventListener('click', function (event) {
     var link = event.target.closest && event.target.closest('[data-soon]');
     if (!link) return;
