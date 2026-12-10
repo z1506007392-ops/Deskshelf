@@ -77,6 +77,11 @@
         <p class="bpanel__note">点一下放进场景</p>
       </div>
       <div class="lib-tabs chips" id="lib-tabs" role="group" aria-label="素材分类"></div>
+      <div class="search lib-search">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5L14 14"></path></svg>
+        <label class="sr-only" for="lib-search">搜索型号</label>
+        <input type="search" id="lib-search" placeholder="搜型号，比如 MX Keys" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      </div>
       <div class="lib" id="lib"></div>
     </aside>
 
@@ -124,6 +129,25 @@
           </div>
         </div>
         <p class="insp__warn" id="insp-warn" role="status" hidden></p>
+        <div class="field" id="insp-model-field">
+          <label class="field__label" for="insp-model">型号</label>
+          <div class="sort-wrap sort-wrap--block">
+            <select class="sort" id="insp-model"></select>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5L7 9l3.5-3.5"></path></svg>
+          </div>
+          <a class="link-underline insp__src" id="insp-src" href="#" target="_blank" rel="noopener noreferrer" hidden>尺寸出处
+            <svg class="arrow arrow--out" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"></path></svg>
+          </a>
+        </div>
+        <div class="field">
+          <span class="field__label field__label--row"><span id="size-label">外形尺寸（宽 × 深 × 高）</span><button type="button" class="link-underline" id="insp-size-reset" hidden>恢复默认尺寸</button></span>
+          <div class="field-row field-row--3" role="group" aria-labelledby="size-label">
+            <span class="field__input"><input type="number" id="insp-w" min="1" max="300" step="0.1" inputmode="decimal" aria-label="宽（厘米）"><span class="field__unit">宽</span></span>
+            <span class="field__input"><input type="number" id="insp-d" min="1" max="300" step="0.1" inputmode="decimal" aria-label="深（厘米）"><span class="field__unit">深</span></span>
+            <span class="field__input"><input type="number" id="insp-h" min="0.2" max="250" step="0.1" inputmode="decimal" aria-label="高（厘米）"><span class="field__unit">高</span></span>
+          </div>
+          <p class="insp__hint">家里那件东西不在型号里？量一下，直接填进来。</p>
+        </div>
         <div class="field-row">
           <label class="field">
             <span class="field__label">左右 <span class="mono">X</span></span>
@@ -177,6 +201,10 @@
           <label for="desk-h">桌高</label>
           <input type="range" id="desk-h" min="60" max="125" step="1">
           <span class="field__input field__input--sm"><input type="number" id="desk-h-n" min="60" max="125" step="1" aria-label="桌高（厘米）"><span class="field__unit">cm</span></span>
+        </div>
+        <div class="field">
+          <span class="field__label" id="preset-label">常见尺寸</span>
+          <div class="chips presets" id="desk-presets" role="group" aria-labelledby="preset-label"></div>
         </div>
         <div class="field">
           <span class="field__label" id="style-label">桌腿</span>
@@ -244,6 +272,7 @@
 <script src="vendor/three.min.js"></script>
 <script src="sketch.js"></script>
 <script src="shared.js"></script>
+<script src="products.js"></script>
 <script src="build.js"></script>
 </body>
 </html>
