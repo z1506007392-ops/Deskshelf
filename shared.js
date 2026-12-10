@@ -332,6 +332,15 @@
     btn.addEventListener('click', openLogin);
   });
 
+  // ---------- 还没做好的入口 ----------
+  // 原帖和购买链接还没接上，点了以后用提示条说明，而不是跳到页首或毫无反应
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest && event.target.closest('[data-soon]');
+    if (!link) return;
+    event.preventDefault();
+    toast(link.getAttribute('data-soon'));
+  });
+
   // ---------- 页面之间的转场 ----------
   // 离开页面前只给「点中的那张」和「详情页的大图」留名字，这样只有它俩在两页之间变形，
   // 其余内容整体淡入淡出，不会满屏乱飞。

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>好物 · deskshelf</title>
+<meta name="description" content="deskshelf 桌搭同款清单里出现过的好物，看看它们都摆在谁的桌上。">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="wrap">
+
+<header class="site-header">
+  <a class="brand" href="index.html" translate="no">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="17" height="17" rx="4"></rect><path d="M2.5 13h17"></path><path d="M7 13V8.5h5V13"></path></svg>
+    deskshelf
+  </a>
+  <nav class="nav nav--main" aria-label="主导航">
+    <a href="index.html">桌搭</a>
+    <a href="goods.html" aria-current="page">好物<span class="badge-new">New</span></a>
+    <a href="build.html">3D 摆一摆<span class="badge-new">New</span></a>
+  </nav>
+  <nav class="nav nav--aux" aria-label="辅助导航">
+    <a href="submit.html">投稿</a>
+    <a href="about.html">关于</a>
+    <a href="sponsor.html">赞助</a>
+  </nav>
+  <button type="button" class="btn btn--dark btn--sm site-header__login" data-login>登录</button>
+</header>
+
+<main id="main" class="page page--wide" tabindex="-1">
+  <header class="page__head">
+    <p class="path">/goods</p>
+    <h1>桌搭里反复出现的好东西。</h1>
+    <p class="page__lead">这里汇总了所有桌搭同款清单里的物品，按出现次数排好。点桌搭名字，就能看到它在那张桌面上的样子。</p>
+  </header>
+
+  <div class="goods-bar">
+    <p class="path" id="goods-count" aria-live="polite"></p>
+  </div>
+  <ul class="items goods" id="goods"></ul>
+</main>
+
+<footer class="site-footer">
+  <p class="site-footer__lead">deskshelf 收录真实的桌搭，每一张都配好同款清单，还能在 3D 里摆一遍。</p>
+  <div class="site-footer__row">
+    <p>© 2026 deskshelf · 图片版权归原作者，均已获授权或链接至原帖</p>
+    <nav class="nav" aria-label="页脚">
+      <a href="submit.html">投稿说明</a>
+      <a href="about.html">关于</a>
+      <a href="sponsor.html">赞助</a>
+      <a href="copyright.html">版权与下架</a>
+      <a href="privacy.html">隐私政策</a>
+    </nav>
+  </div>
+</footer>
+
+</div>
+<script src="sketch.js"></script>
+<script src="shared.js"></script>
+<script src="goods.js"></script>
+</body>
+</html>
