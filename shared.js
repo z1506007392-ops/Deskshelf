@@ -211,13 +211,12 @@
     }
     shot.appendChild(el('span', 'shot__label', it.items.length + ' 件同款'));
 
-    // 标题在前，路径作为第二行的小字；标题和图是同一个链接，键盘只停一次
+    // 图下面一行：标题和博主；标题和图是同一个链接，键盘只停一次
     var meta = el('div', 'card__meta');
     var title = el('a', 'card__title', it.title);
     title.href = detailUrl(it);
     title.tabIndex = -1;
     title.setAttribute('aria-hidden', 'true');
-    var path = el('p', 'card__path', '/setups/' + it.slug);
     var by = el('span', 'card__by');
     var avatar = el('span', 'avatar', it.by.charAt(0));
     avatar.setAttribute('aria-hidden', 'true');
@@ -225,7 +224,6 @@
     by.appendChild(document.createTextNode(it.by));
     meta.appendChild(title);
     meta.appendChild(by);
-    meta.appendChild(path);
 
     // 卡片右上角的快速收藏。和图是并列的两个控件，不嵌在链接里面
     var save = el('button', 'card__save');
