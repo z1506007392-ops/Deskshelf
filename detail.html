@@ -13,7 +13,7 @@
 <!-- 等内容渲染完再出第一帧，页面之间的转场才对得上 -->
 <link rel="expect" href="#ready" blocking="render">
 </head>
-<body>
+<body class="has-dock">
 <a class="skip" href="#main">跳到正文</a>
 <div class="wrap">
 
@@ -100,7 +100,7 @@
   </div>
 </section>
 
-<section class="section items-section" aria-labelledby="items-title">
+<section class="section items-section" id="list" aria-labelledby="items-title">
   <div class="items-section__intro">
     <h2 id="items-title">同款清单<span class="count" id="items-count"></span></h2>
     <p>这张桌面上出现的东西，按从大到小列好。点「去看看」跳到购买页。</p>
@@ -144,6 +144,15 @@
   </div>
   <div class="similar__grid" id="similar"></div>
 </section>
+
+<!-- 手机上固定在底部的两个入口，滚到哪里都能点 -->
+<nav class="dock" aria-label="快捷入口">
+  <a class="btn btn--lg dock__btn" href="#list">同款清单<span class="dock__count" id="dock-count"></span></a>
+  <a class="btn btn--dark btn--lg btn--strong dock__btn" id="dock-3d" href="build.html">
+    <svg width="16" height="16" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" aria-hidden="true"><path d="M6 1l4.5 2.5v5L6 11 1.5 8.5v-5z"></path><path d="M1.5 3.5L6 6l4.5-2.5M6 6v5"></path></svg>
+    3D 复刻
+  </a>
+</nav>
 
 </div>
 
