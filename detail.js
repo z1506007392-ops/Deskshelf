@@ -135,7 +135,6 @@
   }
 
   $('items-count').textContent = setup.items.length + ' 件';
-  $('dock-count').textContent = setup.items.length;
   setup.items.forEach(function (item, i) {
     var li = D.el('li', 'item');
     var num = D.el('span', 'item__num', (i < 9 ? '0' : '') + (i + 1));
@@ -181,6 +180,8 @@
   var replica = $('replica');
   replica.hidden = !setup.d3;
   $('to-replica').hidden = !setup.d3;
+  // 手机底部浮条：清单件数，以及和上面两个按钮同一个 3D 去处
+  $('dock-count').textContent = setup.items.length;
   $('dock-3d').hidden = !setup.d3;
   if (setup.d3) {
     // 两个入口都打开 3D 小工具，并带上这张桌搭
