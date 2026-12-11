@@ -180,11 +180,15 @@
   var replica = $('replica');
   replica.hidden = !setup.d3;
   $('to-replica').hidden = !setup.d3;
+  // 手机底部浮条：清单件数，以及和上面两个按钮同一个 3D 去处
+  $('dock-count').textContent = setup.items.length;
+  $('dock-3d').hidden = !setup.d3;
   if (setup.d3) {
     // 两个入口都打开 3D 小工具，并带上这张桌搭
     var buildUrl = 'build.html?slug=' + encodeURIComponent(setup.slug);
     $('to-replica').href = buildUrl;
     $('open-3d').href = buildUrl;
+    $('dock-3d').href = buildUrl;
     $('replica-desc').textContent =
       '这套桌搭的布局已经复刻好：' + setup.width + ' × ' + setup.depth + ' cm 桌面，' +
       setup.items.length + ' 件物品各就各位。拖一拖、换一换、量一量，看看放到你家合不合适。';
