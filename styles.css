@@ -1294,10 +1294,19 @@ a.shot:active {
   color: var(--muted);
 }
 
-.items-section__intro p:last-child {
+.items-section__intro p {
   max-width: 24em;
   font-size: 14px;
   color: var(--muted);
+}
+
+.items-section__intro .items-total {
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.items-total:empty {
+  display: none;
 }
 
 .items {

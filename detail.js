@@ -134,7 +134,24 @@
     });
   }
 
+  // 参考价：示例数据里的价格区间，不是实时售价
+  function yuan(n) {
+    return '¥' + n.toLocaleString('en-US');
+  }
+  function priceText(low, high) {
+    if (!low && !high) return '参考价待补';
+    return low === high ? '参考价 ' + yuan(low) : '参考价 ' + yuan(low) + '–' + yuan(high).slice(1);
+  }
+  var sumLow = 0;
+  var sumHigh = 0;
+  setup.items.forEach(function (item) {
+    sumLow += item.low;
+    sumHigh += item.high;
+  });
   $('items-count').textContent = setup.items.length + ' 件';
+  if (sumHigh) {
+    $('items-total').textContent = '整套参考价约 ' + yuan(sumLow) + '–' + yuan(sumHigh).slice(1) + '，价格只作参考，以购买页为准。';
+  }
   setup.items.forEach(function (item, i) {
     var li = D.el('li', 'item');
     var num = D.el('span', 'item__num', (i < 9 ? '0' : '') + (i + 1));
@@ -164,11 +181,11 @@
     thumb.innerHTML = Sketch.icon(item.kind);
     var text = D.el('div', 'item__text');
     text.appendChild(D.el('p', 'item__name', item.name));
-    text.appendChild(D.el('p', 'item__meta', item.kind + ' · [价格]'));
+    text.appendChild(D.el('p', 'item__meta', item.kind + ' · ' + priceText(item.low, item.high)));
     var link = D.el('a', 'item__go', '去看看');
     link.insertAdjacentHTML('beforeend', D.EXTERNAL_ICON);
     link.href = '#';
-    link.setAttribute('data-soon', '购买链接还没接入，现在的价格和链接都是占位。');
+    link.setAttribute('data-soon', '购买链接还没接入，现在的价格是示例参考价。');
     link.setAttribute('aria-label', '去看看：' + item.name);
     li.appendChild(thumb);
     li.appendChild(text);
