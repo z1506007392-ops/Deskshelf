@@ -1046,6 +1046,7 @@ a.shot:active {
 }
 
 .spot.is-hot,
+.spot.is-open,
 .spot:focus-visible {
   z-index: 2;
   background: var(--ink);
@@ -1055,6 +1056,7 @@ a.shot:active {
 }
 
 .shot--dark .spot.is-hot,
+.shot--dark .spot.is-open,
 .shot--dark .spot:focus-visible {
   background: var(--accent);
   box-shadow: 0 0 0 1px var(--accent), 0 0 0 7px rgba(255, 255, 255, 0.22);
@@ -1128,6 +1130,192 @@ a.shot:active {
     opacity: 0;
     transform: scale(0.4);
   }
+}
+
+/* 小卡打开时，名字提示就不用再出来了 */
+.spot.is-open .spot__tip {
+  opacity: 0;
+}
+
+/* 收起标注：编号点淡出，也不再能点 */
+.spots {
+  transition: opacity 200ms ease, visibility 200ms;
+}
+
+.is-dots-off .spots {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* 显示 / 隐藏标注的开关，放在大图右下角 */
+.spots-toggle {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  font: 500 12px/1 var(--sans);
+  cursor: pointer;
+  box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.08);
+  transition: background-color 150ms ease, transform 160ms var(--ease-out);
+}
+
+/* 32px 高的按钮，可点范围往外补到 44px */
+.spots-toggle::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+.spots-toggle:active {
+  transform: scale(0.96);
+}
+
+.is-dots-off .spots-toggle svg circle:last-child {
+  opacity: 0;
+}
+
+/* ---------- 单品小卡（宽屏）和底部弹层（手机）共用的内容 ---------- */
+
+.spot-card {
+  position: absolute;
+  z-index: 4;
+  width: 300px;
+  max-width: calc(100% - 24px);
+  padding: 16px;
+  border-radius: var(--r-lg);
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.06), 0 14px 36px rgba(17, 17, 17, 0.16);
+  animation: pick-in 200ms var(--ease-out);
+}
+
+@keyframes pick-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+.pick {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding-right: 28px; /* 给右上角的关闭按钮让位 */
+}
+
+.pick__thumb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--r-md);
+  color: var(--ink);
+}
+
+.pick__text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pick__meta {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.pick__name {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.pick__price {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--body);
+}
+
+.pick__alt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--body);
+}
+
+.pick__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.pick__actions .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.pick__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.pick__close::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+
+/* 平替标签：灰底小字，不用强调色，免得和 3D 按钮抢 */
+.tag-alt {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 6px;
+  border-radius: var(--r-xs);
+  background: var(--chip);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  vertical-align: 2px;
+}
+
+.item__name .tag-alt {
+  margin-left: 8px;
+}
+
+.item__alt {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--body);
 }
 
 .gallery__main .tag-3d {
@@ -1244,6 +1432,13 @@ a.shot:active {
   padding: 0 22px;
 }
 
+/* 分享只放一个图标，和收藏挨着，不再占一整块 */
+.actions .btn-share {
+  flex: none;
+  width: 52px;
+  padding: 0;
+}
+
 .btn-save svg {
   transition: fill 150ms ease;
 }
@@ -1312,9 +1507,37 @@ a.shot:active {
 .items {
   flex: 999 1 560px;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* 每组一个小标题：左边类别名，右边件数和这一组的参考价 */
+.item-group__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.item-group__name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.item-group__sum {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.item-group__list {
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--line);
 }
 
 .item {
@@ -1585,6 +1808,84 @@ a.shot:active {
   margin-top: 8px;
 }
 
+/* ---------- 手机底部弹层：点图上的编号时从下面滑上来 ---------- */
+
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 85vh;
+  margin: 0;
+  padding: 8px var(--pad) max(20px, env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  background: #ffffff;
+  color: var(--ink);
+  overscroll-behavior: contain;
+  transform: translateY(100%);
+  transition: transform 320ms var(--ease-move), overlay 320ms allow-discrete, display 320ms allow-discrete;
+}
+
+.sheet[open] {
+  transform: none;
+}
+
+.sheet::backdrop {
+  background: rgba(17, 17, 17, 0);
+  transition: background-color 320ms ease, overlay 320ms allow-discrete, display 320ms allow-discrete;
+}
+
+.sheet[open]::backdrop {
+  background: rgba(17, 17, 17, 0.4);
+}
+
+@starting-style {
+  .sheet[open] {
+    transform: translateY(100%);
+  }
+
+  .sheet[open]::backdrop {
+    background: rgba(17, 17, 17, 0);
+  }
+}
+
+.sheet__grip {
+  display: block;
+  width: 36px;
+  height: 4px;
+  margin: 0 auto 16px;
+  border-radius: 2px;
+  background: var(--line-strong);
+}
+
+.sheet__body {
+  position: relative;
+}
+
+.sheet .pick__close {
+  top: -6px;
+  right: -6px;
+}
+
+.sheet .pick__thumb {
+  width: 72px;
+  height: 72px;
+}
+
+.sheet .pick__name {
+  font-size: 16px;
+}
+
+.sheet .pick__actions {
+  margin-top: 18px;
+}
+
+.sheet .pick__actions .btn {
+  min-height: 48px;
+  font-size: 14px;
+}
+
 /* ---------- 提示条 ---------- */
 
 .toast {
@@ -1640,6 +1941,15 @@ a.shot:active {
   .btn--dark:hover {
     background: #2b2b2b;
     color: #ffffff;
+  }
+
+  .spots-toggle:hover {
+    background: #ffffff;
+  }
+
+  .pick__close:hover {
+    background: var(--chip);
+    color: var(--ink);
   }
 
   .btn--accent:hover {
@@ -1875,6 +2185,13 @@ a.shot:active {
   .spot::before {
     inset: -8px;
   }
+
+  .spots-toggle {
+    right: 10px;
+    bottom: 10px;
+    min-height: 30px;
+    padding: 0 10px;
+  }
 }
 
 /* ---------- 页面转场 ---------- */
@@ -1939,8 +2256,33 @@ a.shot:active {
   }
 
   .spot,
+  .spot-card,
   .item.is-flash::before {
     animation: none;
+  }
+
+  .spots-toggle:active {
+    transform: none;
+  }
+
+  .sheet,
+  .sheet[open] {
+    transform: none;
+    transition: opacity 200ms ease, overlay 200ms allow-discrete, display 200ms allow-discrete;
+  }
+
+  .sheet {
+    opacity: 0;
+  }
+
+  .sheet[open] {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .sheet[open] {
+      opacity: 0;
+    }
   }
 
   .spot,

@@ -46,6 +46,7 @@
   var mainArt = $('main-art');
   var mainLabel = $('main-shot-label');
   var current = -1;
+  var onView = null; // 换图时通知标注那边（小卡收起来，切换按钮只在全景图上出现）
 
   D.paintShot(main, setup, null);
   // 和首页那张卡片同名，两页之间切换时浏览器会把卡片放大成这张大图
@@ -74,6 +75,7 @@
     });
     mainArt.innerHTML = VIEWS[index].art(MAIN_RATIO);
     $('spots').hidden = index !== 0; // 热点的位置只对全景图有效
+    if (onView) onView(index);
     mainLabel.textContent = '占位图 · ' + VIEWS[index].label;
     if (animate && mainArt.animate) {
       // 轻微的模糊把前后两张线稿接成一次变化，而不是两张图硬切
@@ -105,11 +107,68 @@
   });
 
   // ---------- 同款清单 ----------
+  // 清单按类别分组；组内保持数据里的顺序。编号按分好组之后的顺序重排，图上的热点用同一个编号。
   // 清单里的物品在全景图上有对应位置时，图上放一个带编号的热点，和清单里那一行互相联动。
   // 位置现在来自线稿；换成真实照片后，改成每件物品在照片上的坐标即可
+  var GROUPS = [
+    ['桌椅', ['桌子', '椅子']],
+    ['屏幕和支架', ['显示器', '支架']],
+    ['键鼠和桌垫', ['键盘', '鼠标', '桌垫']],
+    ['灯光', ['灯具']],
+    ['理线和收纳', ['理线', '收纳']],
+    ['创作工具', ['绘图', '校色']],
+    ['配件和摆件', ['配件', '摆件']]
+  ];
+
+  function groupOf(kind) {
+    for (var g = 0; g < GROUPS.length; g++) {
+      if (GROUPS[g][1].indexOf(kind) >= 0) return g;
+    }
+    return GROUPS.length; // 没归类的品类放在最后的「其他」
+  }
+
+  var grouped = [];
+  for (var g = 0; g <= GROUPS.length; g++) {
+    var members = setup.items.filter(function (item) {
+      return groupOf(item.kind) === g;
+    });
+    if (members.length) grouped.push({ name: g < GROUPS.length ? GROUPS[g][0] : '其他', items: members });
+  }
+
+  // 参考价：示例数据里的价格区间，不是实时售价
+  function yuan(n) {
+    return '¥' + n.toLocaleString('en-US');
+  }
+  function range(low, high) {
+    return low === high ? yuan(low) : yuan(low) + '–' + yuan(high).slice(1);
+  }
+  function priceText(low, high) {
+    if (!low && !high) return '参考价待补';
+    return '参考价 ' + range(low, high);
+  }
+  function sum(items) {
+    var total = { low: 0, high: 0 };
+    items.forEach(function (item) {
+      total.low += item.low;
+      total.high += item.high;
+    });
+    return total;
+  }
+
+  var total = sum(setup.items);
+  $('items-count').textContent = setup.items.length + ' 件';
+  if (total.high) {
+    $('items-total').textContent = '整套参考价约 ' + range(total.low, total.high) + '，价格只作参考，以购买页为准。';
+  }
+
   var spotAt = Sketch.spots(setup, MAIN_RATIO);
   var usedKinds = {};
   var hotRow = null;
+  var number = 0;
+
+  function numText(n) {
+    return (n < 10 ? '0' : '') + n;
+  }
 
   function pair(spot, row) {
     function hot(on) {
@@ -124,74 +183,241 @@
       node.addEventListener('focusin', function () { hot(true); });
       node.addEventListener('focusout', function () { hot(false); });
     });
-    // 点热点：滚到清单里对应的那一行，并让它亮一下
-    spot.addEventListener('click', function () {
-      row.scrollIntoView({ block: 'center' });
-      if (hotRow) hotRow.classList.remove('is-flash');
-      void row.offsetWidth;
-      row.classList.add('is-flash');
-      hotRow = row;
-    });
   }
 
-  // 参考价：示例数据里的价格区间，不是实时售价
-  function yuan(n) {
-    return '¥' + n.toLocaleString('en-US');
+  // 滚到清单里对应的那一行，并让它亮一下
+  function jumpTo(row) {
+    row.scrollIntoView({ block: 'center' });
+    if (hotRow) hotRow.classList.remove('is-flash');
+    void row.offsetWidth;
+    row.classList.add('is-flash');
+    hotRow = row;
   }
-  function priceText(low, high) {
-    if (!low && !high) return '参考价待补';
-    return low === high ? '参考价 ' + yuan(low) : '参考价 ' + yuan(low) + '–' + yuan(high).slice(1);
-  }
-  var sumLow = 0;
-  var sumHigh = 0;
-  setup.items.forEach(function (item) {
-    sumLow += item.low;
-    sumHigh += item.high;
-  });
-  $('items-count').textContent = setup.items.length + ' 件';
-  if (sumHigh) {
-    $('items-total').textContent = '整套参考价约 ' + yuan(sumLow) + '–' + yuan(sumHigh).slice(1) + '，价格只作参考，以购买页为准。';
-  }
-  setup.items.forEach(function (item, i) {
-    var li = D.el('li', 'item');
-    var num = D.el('span', 'item__num', (i < 9 ? '0' : '') + (i + 1));
-    num.setAttribute('aria-hidden', 'true');
-    li.appendChild(num);
-    var where = usedKinds[item.kind] ? null : spotAt[item.kind];
-    usedKinds[item.kind] = true;
-    if (where) {
-      var spot = D.el('button', 'spot');
-      spot.type = 'button';
-      spot.style.left = where.x + '%';
-      spot.style.top = where.y + '%';
-      spot.style.setProperty('--i', $('spots').children.length);
-      spot.setAttribute('aria-label', '清单第 ' + (i + 1) + ' 件：' + item.name);
-      spot.appendChild(D.el('span', 'spot__num', String(i + 1)));
-      var tip = D.el('span', 'spot__tip', item.name);
-      if (where.x < 20) tip.classList.add('spot__tip--left');
-      if (where.x > 80) tip.classList.add('spot__tip--right');
-      if (where.y < 22) tip.classList.add('spot__tip--below');
-      spot.appendChild(tip);
-      $('spots').appendChild(spot);
-      pair(spot, li);
-    }
-    var thumb = D.el('span', 'item__thumb');
-    thumb.style.background = D.LIGHT[(setup.idx + i) % D.LIGHT.length];
-    thumb.setAttribute('aria-hidden', 'true');
-    thumb.innerHTML = Sketch.icon(item.kind);
-    var text = D.el('div', 'item__text');
-    text.appendChild(D.el('p', 'item__name', item.name));
-    text.appendChild(D.el('p', 'item__meta', item.kind + ' · ' + priceText(item.low, item.high)));
-    var link = D.el('a', 'item__go', '去看看');
+
+  function goLink(item, className) {
+    var link = D.el('a', className, '去看看');
     link.insertAdjacentHTML('beforeend', D.EXTERNAL_ICON);
     link.href = '#';
     link.setAttribute('data-soon', '购买链接还没接入，现在的价格是示例参考价。');
     link.setAttribute('aria-label', '去看看：' + item.name);
-    li.appendChild(thumb);
-    li.appendChild(text);
-    li.appendChild(link);
-    $('items').appendChild(li);
+    return link;
+  }
+
+  function altTag() {
+    return D.el('span', 'tag-alt', '平替');
+  }
+
+  grouped.forEach(function (group, gi) {
+    var section = D.el('section', 'item-group');
+    var head = D.el('h3', 'item-group__head');
+    head.id = 'item-group-' + gi;
+    section.setAttribute('aria-labelledby', head.id);
+    head.appendChild(D.el('span', 'item-group__name', group.name));
+    var groupSum = sum(group.items);
+    head.appendChild(D.el('span', 'item-group__sum',
+      group.items.length + ' 件' + (groupSum.high ? ' · 约 ' + range(groupSum.low, groupSum.high) : '')));
+    section.appendChild(head);
+    var list = D.el('ul', 'item-group__list');
+
+    group.items.forEach(function (item) {
+      number += 1;
+      var n = number;
+      var li = D.el('li', 'item');
+      var num = D.el('span', 'item__num', numText(n));
+      num.setAttribute('aria-hidden', 'true');
+      li.appendChild(num);
+
+      var bg = D.LIGHT[(setup.idx + n - 1) % D.LIGHT.length];
+      var thumb = D.el('span', 'item__thumb');
+      thumb.style.background = bg;
+      thumb.setAttribute('aria-hidden', 'true');
+      thumb.innerHTML = Sketch.icon(item.kind);
+      var text = D.el('div', 'item__text');
+      var name = D.el('p', 'item__name', item.name);
+      if (item.alt) name.appendChild(altTag());
+      text.appendChild(name);
+      text.appendChild(D.el('p', 'item__meta', item.kind + ' · ' + priceText(item.low, item.high)));
+      if (item.alt) {
+        text.appendChild(D.el('p', 'item__alt', '平替：' + item.alt.name + ' · ' + priceText(item.alt.low, item.alt.high)));
+      }
+      li.appendChild(thumb);
+      li.appendChild(text);
+      li.appendChild(goLink(item, 'item__go'));
+      list.appendChild(li);
+
+      var where = usedKinds[item.kind] ? null : spotAt[item.kind];
+      usedKinds[item.kind] = true;
+      if (where) {
+        var spot = D.el('button', 'spot');
+        spot.type = 'button';
+        spot.style.left = where.x + '%';
+        spot.style.top = where.y + '%';
+        spot.style.setProperty('--i', $('spots').children.length);
+        spot.setAttribute('aria-label', '清单第 ' + n + ' 件：' + item.name);
+        spot.setAttribute('aria-haspopup', 'dialog');
+        spot.setAttribute('aria-expanded', 'false');
+        spot.appendChild(D.el('span', 'spot__num', String(n)));
+        var tip = D.el('span', 'spot__tip', item.name);
+        if (where.x < 20) tip.classList.add('spot__tip--left');
+        if (where.x > 80) tip.classList.add('spot__tip--right');
+        if (where.y < 22) tip.classList.add('spot__tip--below');
+        spot.appendChild(tip);
+        $('spots').appendChild(spot);
+        pair(spot, li);
+        var entry = { item: item, n: n, bg: bg, row: li, spot: spot, x: where.x, y: where.y };
+        spot.addEventListener('click', openPick.bind(null, entry));
+      }
+    });
+
+    section.appendChild(list);
+    $('items').appendChild(section);
   });
+
+  // ---------- 单品小卡：点图上的编号弹出。宽屏贴在编号旁边，手机从底部弹出 ----------
+  var phone = window.matchMedia('(max-width: 640px)');
+  var card = $('spot-card');
+  var sheet = $('spot-sheet');
+  var openEntry = null;
+
+  // 小卡和底部弹层共用一份内容：图标、编号和品类、名字、参考价、平替，下面两个按钮
+  function fillPick(holder, entry, nameId) {
+    var item = entry.item;
+    holder.textContent = '';
+    var top = D.el('div', 'pick');
+    var thumb = D.el('span', 'pick__thumb');
+    thumb.style.background = entry.bg;
+    thumb.setAttribute('aria-hidden', 'true');
+    thumb.innerHTML = Sketch.icon(item.kind);
+    var text = D.el('div', 'pick__text');
+    text.appendChild(D.el('p', 'pick__meta', numText(entry.n) + ' · ' + item.kind));
+    var name = D.el('p', 'pick__name', item.name);
+    name.id = nameId;
+    text.appendChild(name);
+    text.appendChild(D.el('p', 'pick__price', priceText(item.low, item.high)));
+    if (item.alt) {
+      var alt = D.el('p', 'pick__alt');
+      alt.appendChild(altTag());
+      alt.appendChild(document.createTextNode(item.alt.name + ' · ' + priceText(item.alt.low, item.alt.high)));
+      text.appendChild(alt);
+    }
+    top.appendChild(thumb);
+    top.appendChild(text);
+    holder.appendChild(top);
+
+    var actions = D.el('div', 'pick__actions');
+    var go = goLink(item, 'btn btn--dark btn--sm pick__go');
+    var jump = D.el('button', 'btn btn--sm pick__jump', '在清单里看');
+    jump.type = 'button';
+    jump.addEventListener('click', function () {
+      closePick(false);
+      jumpTo(entry.row);
+    });
+    actions.appendChild(go);
+    actions.appendChild(jump);
+    holder.appendChild(actions);
+
+    var close = D.el('button', 'pick__close');
+    close.type = 'button';
+    close.setAttribute('aria-label', '关闭');
+    close.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8"></path></svg>';
+    close.addEventListener('click', function () {
+      closePick(true);
+    });
+    holder.appendChild(close);
+    return go;
+  }
+
+  // 小卡放在编号的左边或右边（哪边地方大放哪边），上下以编号为中心，不超出大图
+  function placeCard(entry) {
+    var W = main.clientWidth;
+    var H = main.clientHeight;
+    var w = card.offsetWidth;
+    var h = card.offsetHeight;
+    var x = entry.x / 100 * W;
+    var y = entry.y / 100 * H;
+    var gap = 22;
+    var left = entry.x < 55 ? x + gap : x - gap - w;
+    left = Math.max(12, Math.min(left, W - w - 12));
+    var top = Math.max(12, Math.min(y - h / 2, H - h - 12));
+    card.style.left = left + 'px';
+    card.style.top = top + 'px';
+    card.style.transformOrigin = (entry.x < 55 ? '0' : '100%') + ' 50%';
+  }
+
+  function openPick(entry, event) {
+    if (openEntry === entry) {
+      closePick(false);
+      return;
+    }
+    closePick(false);
+    openEntry = entry;
+    entry.spot.setAttribute('aria-expanded', 'true');
+    entry.spot.classList.add('is-open');
+    // 键盘按开的（click 事件没有坐标次数）把焦点挪进卡片；鼠标和手指点开的焦点不动
+    var byKey = event && event.detail === 0;
+    if (phone.matches) {
+      fillPick($('spot-sheet-body'), entry, 'spot-sheet-name');
+      if (typeof sheet.showModal === 'function') {
+        sheet.showModal();
+      } else {
+        // 很老的浏览器没有 dialog，直接滚到清单那一行
+        closePick(false);
+        jumpTo(entry.row);
+      }
+    } else {
+      var go = fillPick(card, entry, 'spot-card-name');
+      card.hidden = false;
+      placeCard(entry);
+      if (byKey) go.focus();
+    }
+  }
+
+  function closePick(restoreFocus) {
+    if (!openEntry) return;
+    var entry = openEntry;
+    openEntry = null;
+    entry.spot.setAttribute('aria-expanded', 'false');
+    entry.spot.classList.remove('is-open');
+    card.hidden = true;
+    if (sheet.open) sheet.close();
+    if (restoreFocus) entry.spot.focus();
+  }
+
+  // 底部弹层：点遮罩关；按 Esc 或其他方式关掉后同步状态
+  sheet.addEventListener('click', function (event) {
+    if (event.target === sheet) closePick(false);
+  });
+  sheet.addEventListener('close', function () {
+    closePick(false);
+  });
+
+  // 宽屏小卡：Esc 关并回到编号；点小卡和编号以外的地方关
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && openEntry && !card.hidden) closePick(true);
+  });
+  document.addEventListener('pointerdown', function (event) {
+    if (!openEntry || card.hidden) return;
+    if (card.contains(event.target) || event.target.closest('.spot')) return;
+    closePick(false);
+  });
+  window.addEventListener('resize', function () {
+    if (openEntry && !card.hidden) closePick(false);
+  });
+
+  // ---------- 显示 / 隐藏标注：想看干净的照片时把编号点收起来 ----------
+  var toggle = $('spots-toggle');
+  var dotsOn = true;
+  toggle.addEventListener('click', function () {
+    dotsOn = !dotsOn;
+    closePick(false);
+    main.classList.toggle('is-dots-off', !dotsOn);
+    $('spots-toggle-label').textContent = dotsOn ? '隐藏标注' : '显示标注';
+  });
+  if (!$('spots').children.length) toggle.hidden = true;
+  onView = function (index) {
+    closePick(false);
+    toggle.hidden = index !== 0 || !$('spots').children.length;
+  };
 
   // ---------- 3D 复刻：没有复刻的桌搭不显示这一块和对应入口 ----------
   var replica = $('replica');
@@ -233,7 +459,25 @@
     }
   }
 
+  // ---------- 博主的其他桌搭：同一个博主收录的其他几张，只有这一张时整块不显示 ----------
+  var sameBy = D.SETUPS.filter(function (other) {
+    return other !== setup && other.by === setup.by;
+  });
+  $('more-by').hidden = !sameBy.length;
+  if (sameBy.length) {
+    $('more-by-title').textContent = setup.by + ' 的其他桌搭';
+    sameBy.slice(0, 4).forEach(function (other) {
+      $('more-by-grid').appendChild(D.card(other, 4 / 5));
+    });
+    // 还没有博主主页，先用首页的搜索（搜索会匹配博主昵称）
+    var byLink = $('more-by-link');
+    byLink.href = 'index.html?q=' + encodeURIComponent(setup.by);
+    byLink.textContent = '/setups?q=' + setup.by;
+    byLink.insertAdjacentHTML('beforeend', D.ARROW_ICON);
+  }
+
   // ---------- 相似桌搭：同分类优先，其次看共同标签，最后按收录顺序补齐 ----------
+  // 上面「博主的其他桌搭」已经列出来的不再重复
   function score(other) {
     var shared = other.tags.filter(function (tag) {
       return setup.tags.indexOf(tag) >= 0;
@@ -242,7 +486,7 @@
   }
 
   D.SETUPS.filter(function (other) {
-    return other !== setup;
+    return other !== setup && sameBy.indexOf(other) < 0;
   }).sort(function (a, b) {
     return (score(b) - score(a)) || (a.idx - b.idx);
   }).slice(0, 4).forEach(function (other) {
@@ -273,6 +517,54 @@
     var kept = D.setSaved(setup.slug, saved);
     paintSave(saved);
     D.saveFeedback(save, saved, kept);
+  });
+
+  // ---------- 分享：手机和支持的浏览器调起系统分享，其他情况复制链接 ----------
+  var shareUrl = new URL('detail.html?slug=' + encodeURIComponent(setup.slug), window.location.href).href;
+
+  function copied(ok) {
+    D.toast(ok ? '链接已复制，可以发给朋友了' : '没能自动复制，地址栏里的链接可以直接分享');
+  }
+
+  // 剪贴板接口不能用时（比如不是 https 打开的），退回到老办法：选中一段隐藏文字再复制
+  function copyOld() {
+    var field = D.el('textarea');
+    field.value = shareUrl;
+    field.setAttribute('readonly', '');
+    field.style.position = 'fixed';
+    field.style.opacity = '0';
+    document.body.appendChild(field);
+    field.select();
+    var ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (err) {
+      ok = false;
+    }
+    field.remove();
+    copied(ok);
+  }
+
+  function copyLink() {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl).then(function () {
+        copied(true);
+      }, copyOld);
+    } else {
+      copyOld();
+    }
+  }
+
+  $('share').addEventListener('click', function () {
+    var data = { title: setup.title + ' · deskshelf', text: setup.by + ' 的桌搭：' + setup.title, url: shareUrl };
+    if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
+      navigator.share(data).catch(function (err) {
+        // 用户自己关掉分享面板不算失败
+        if (!err || err.name !== 'AbortError') copyLink();
+      });
+    } else {
+      copyLink();
+    }
   });
 
   // 内容是脚本填进去的，带 #replica 进来时浏览器的锚点定位可能偏早，这里再对齐一次
