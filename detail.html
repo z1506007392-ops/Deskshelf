@@ -54,6 +54,12 @@
     <div class="shot gallery__main" id="main-shot">
       <span class="shot__art" id="main-art"></span>
       <div class="spots" id="spots"></div>
+      <!-- 宽屏上点编号弹出的单品小卡，位置由 detail.js 按编号算 -->
+      <div class="spot-card" id="spot-card" role="dialog" aria-labelledby="spot-card-name" hidden></div>
+      <button type="button" class="spots-toggle" id="spots-toggle">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="7" cy="7" r="5.5"></circle><circle cx="7" cy="7" r="1.6" fill="currentColor" stroke="none"></circle></svg>
+        <span id="spots-toggle-label">隐藏标注</span>
+      </button>
       <span class="tag-3d" id="main-3d">
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 1l4.5 2.5v5L6 11 1.5 8.5v-5z"></path><path d="M1.5 3.5L6 6l4.5-2.5M6 6v5"></path></svg>
         可 3D 复刻
@@ -94,6 +100,9 @@
         <svg width="14" height="16" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2 1.5h10v13L7 11l-5 3.5z"></path></svg>
         <span id="save-label">收藏</span>
       </button>
+      <button type="button" class="btn btn--lg btn-share" id="share" aria-label="分享这张桌搭" title="分享">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10V1.75M4.75 4.75L8 1.5l3.25 3.25"></path><path d="M5.5 7H3.75v7.25h8.5V7H10.5"></path></svg>
+      </button>
     </div>
   </div>
 </section>
@@ -101,10 +110,10 @@
 <section class="section items-section" id="list" aria-labelledby="items-title">
   <div class="items-section__intro">
     <h2 id="items-title">同款清单<span class="count" id="items-count"></span></h2>
-    <p>这张桌面上出现的东西，按从大到小列好。点「去看看」跳到购买页。</p>
+    <p>这张桌面上出现的东西，按类别分好组。点图上的编号能单独看一件，点「去看看」跳到购买页。</p>
     <p class="items-total" id="items-total"></p>
   </div>
-  <ul class="items" id="items"></ul>
+  <div class="items" id="items"></div>
 </section>
 
 <section class="section replica" id="replica" aria-labelledby="replica-title">
@@ -136,6 +145,14 @@
   </div>
 </section>
 
+<section class="section more-by" id="more-by" aria-labelledby="more-by-title">
+  <div class="similar__head">
+    <h2 id="more-by-title"></h2>
+    <a id="more-by-link" href="index.html"></a>
+  </div>
+  <div class="similar__grid" id="more-by-grid"></div>
+</section>
+
 <section class="section similar" aria-labelledby="similar-title">
   <div class="similar__head">
     <h2 id="similar-title">相似桌搭</h2>
@@ -143,6 +160,12 @@
   </div>
   <div class="similar__grid" id="similar"></div>
 </section>
+
+<!-- 手机上点编号时从底部弹出的单品卡，内容和宽屏小卡一样 -->
+<dialog class="sheet" id="spot-sheet" aria-labelledby="spot-sheet-name">
+  <span class="sheet__grip" aria-hidden="true"></span>
+  <div class="sheet__body" id="spot-sheet-body"></div>
+</dialog>
 
 <!-- 手机上固定在底部的两个入口，滚到哪里都能点 -->
 <nav class="dock" aria-label="快捷入口">
