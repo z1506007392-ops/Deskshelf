@@ -376,6 +376,14 @@
     cyl(g, 0.9, 0.9, 0.4, 6, 41, 22.5, 'metal', { rx: PI / 2, noEdge: true });
   }
 
+  def('minipc', {
+    name: '迷你主机', group: 'deco', kind: '配件', w: 20, d: 20, h: 9.5, tone: 'metal', tones: ['metal', 'dark', 'white'],
+    build: function (g, t) {
+      box(g, 20, 9.5, 20, 0, 0, 0, t);
+      box(g, 6, 0.5, 0.2, -5, 1.6, 10.05, 'dark', { noEdge: true });
+      cyl(g, 0.5, 0.5, 0.2, 7, 1.8, 10.05, 'dark', { rx: PI / 2, noEdge: true });
+    }
+  });
   def('pc', { name: '主机', group: 'floor', kind: '配件', on: 'floor', w: 21, d: 45, h: 45, tone: 'dark', tones: ['dark', 'white', 'black'], build: pcBuild });
   def('chair', {
     name: '办公椅', group: 'floor', kind: '椅子', on: 'floor', w: 64, d: 64, h: 108, tone: 'fabric', tones: ['fabric', 'dark', 'light', 'sand'],
@@ -429,6 +437,37 @@
   def('rug', { name: '地毯 160 × 120', group: 'floor', kind: '桌垫', on: 'floor', w: 160, d: 120, h: 0.8, level: 0, platform: 0.8, tone: 'rug', tones: ['rug', 'sand', 'sage', 'fabric'], build: function (g, t) { box(g, 160, 0.8, 120, 0, 0, 0, t, { shadow: false }); } });
 
   TONE_NAME.rug = '燕麦';
+
+  // ---------- 型号和自定义尺寸 ----------
+  // 物品可以挂一个型号（it.p，见 products.js），也可以自己填尺寸（it.sz）；都没有就用素材库的默认尺寸
+  var PROD = (window.DeskProducts && window.DeskProducts.byId) || {};
+  var PROD_LIST = (window.DeskProducts && window.DeskProducts.list) || [];
+
+  function dimsOf(it) {
+    var b = CAT[it.type];
+    if (it.sz) return it.sz;
+    var p = it.p && PROD[it.p];
+    if (p) return { w: p.w, d: p.d, h: p.keepH ? b.h : p.h };
+    return { w: b.w, d: b.d, h: b.h };
+  }
+
+  function nameOf(it) {
+    var p = it.p && PROD[it.p];
+    return p ? p.short : CAT[it.type].name;
+  }
+
+  // 型号能换成哪些：同一类、同一组的东西（屏幕换屏幕，键盘换键盘）
+  function compatible(type) {
+    var dd = CAT[type];
+    return PROD_LIST.filter(function (p) {
+      var pd = CAT[p.type];
+      return pd && pd.kind === dd.kind && pd.group === dd.group && pd.on === dd.on && !!pd.monitor === !!dd.monitor;
+    });
+  }
+
+  function fmt(v) {
+    return String(Math.round(v * 10) / 10);
+  }
 
   // ---------- 状态 ----------
   var seq = 0;
@@ -637,7 +676,10 @@
       k: [st.desk.w, st.desk.d, st.desk.h, st.desk.style, st.desk.tone, st.desk.x],
       r: [st.room.w, st.room.d],
       i: st.items.map(function (it) {
-        return [it.type, round(it.x, 0.5), round(it.z, 0.5), round(it.rot / DEG, 1), it.tone];
+        var row = [it.type, round(it.x, 0.5), round(it.z, 0.5), round(it.rot / DEG, 1), it.tone];
+        if (it.p || it.sz) row.push(it.p || 0);
+        if (it.sz) row.push([it.sz.w, it.sz.d, it.sz.h]);
+        return row;
       })
     };
   }
@@ -663,7 +705,10 @@
       if (!Array.isArray(row) || !CAT[row[0]]) return;
       var dd = CAT[row[0]];
       var tone = dd.tones && dd.tones.indexOf(row[4]) >= 0 ? row[4] : dd.tone;
-      st.items.push(mk(row[0], num(row[1], -400, 400, 0), num(row[2], -400, 400, 0), num(row[3], -360, 360, 0), tone));
+      var it = mk(row[0], num(row[1], -400, 400, 0), num(row[2], -400, 400, 0), num(row[3], -360, 360, 0), tone);
+      if (typeof row[5] === 'string' && PROD[row[5]] && PROD[row[5]].type === row[0]) it.p = row[5];
+      if (Array.isArray(row[6]) && row[6].length === 3) it.sz = { w: num(row[6][0], 1, 300, dd.w), d: num(row[6][1], 1, 300, dd.d), h: num(row[6][2], 0.2, 250, dd.h) };
+      st.items.push(it);
     });
     fitRoom(st);
     return st;
@@ -898,16 +943,26 @@
   // ---- 物品 ----
   var views = {}; // uid → { group, type, tone, ring }
 
+  function viewKey(it) {
+    var dm = dimsOf(it);
+    return [it.type, it.tone, dm.w, dm.d, dm.h].join('|');
+  }
+
   function buildItem(it) {
     var dd = CAT[it.type];
+    var dm = dimsOf(it);
     var g = new T.Group();
-    dd.build(g, it.tone);
+    // 模型按默认尺寸搭，换了型号或填了尺寸就整体缩放过去
+    var inner = new T.Group();
+    inner.scale.set(dm.w / dd.w, dm.h / dd.h, dm.d / dd.d);
+    dd.build(inner, it.tone);
+    g.add(inner);
     g.traverse(function (o) {
       if (o.isMesh) o.userData.uid = it.uid;
     });
     // 选中或有问题时，在物品底下画一圈占地范围
-    var hw = dd.w / 2 + 1.5;
-    var hd = dd.d / 2 + 1.5;
+    var hw = dm.w / 2 + 1.5;
+    var hd = dm.d / 2 + 1.5;
     var rg = new T.BufferGeometry();
     rg.setAttribute('position', new T.Float32BufferAttribute([-hw, 0.2, -hd, hw, 0.2, -hd, hw, 0.2, hd, -hw, 0.2, hd], 3));
     var ring = new T.LineLoop(rg, EDGE_SEL);
@@ -915,7 +970,7 @@
     ring.visible = false;
     g.add(ring);
     itemsGroup.add(g);
-    return { group: g, type: it.type, tone: it.tone, ring: ring, edgeMat: null };
+    return { group: g, key: viewKey(it), ring: ring, edgeMat: null };
   }
 
   // mat 为空时，每条描边换回它原本的颜色
@@ -929,7 +984,7 @@
 
   // ---------- 摆放规则：谁垫在谁下面、有没有超出桌边、有没有挤在一起 ----------
   function corners(it) {
-    var dd = CAT[it.type];
+    var dd = dimsOf(it);
     var c = Math.cos(it.rot);
     var s = Math.sin(it.rot);
     var hw = dd.w / 2;
@@ -941,7 +996,7 @@
   }
 
   function contains(it, px, pz) {
-    var dd = CAT[it.type];
+    var dd = dimsOf(it);
     var dx = px - it.x;
     var dz = pz - it.z;
     var c = Math.cos(it.rot);
@@ -989,7 +1044,7 @@
       var base;
       if (dd.on === 'under') {
         on = 'under';
-        base = k.h - TOP_T - dd.h - 0.5;
+        base = k.h - TOP_T - dimsOf(it).h - 0.5;
       } else if (dd.on === 'floor' || !onDeskTop(it.x, it.z)) {
         on = 'floor';
         base = 0;
@@ -1002,7 +1057,8 @@
         if (o === it || o._on !== on || o._y == null) return;
         var od = CAT[o.type];
         if (od.level >= dd.level) return;
-        var lift = od.platform != null ? od.platform : (dd.level === 3 && od.monitor ? od.h : null);
+        var oh = dimsOf(o).h;
+        var lift = od.platform != null ? od.platform * oh / od.h : (dd.level === 3 && od.monitor ? oh : null);
         if (lift == null) return;
         var topY = o._y + lift;
         if (topY > base - 0.01 && contains(o, it.x, it.z)) {
@@ -1027,7 +1083,7 @@
         });
         if (over > 0.5) it._warn.push((it._on === 'under' ? '伸出桌子外面 ' : '超出桌边 ') + Math.ceil(over) + ' cm');
         // 桌面占用只算直接放在桌板上的东西，桌垫不算
-        if (it._on === 'desk' && !it._stack && dd.level >= 1 && dd.level <= 2) area += dd.w * dd.d;
+        if (it._on === 'desk' && !it._stack && dd.level >= 1 && dd.level <= 2) area += dimsOf(it).w * dimsOf(it).d;
       } else {
         stats.onFloor += 1;
         if (dd.on === 'desk') it._warn.push('掉到地上了');
@@ -1044,8 +1100,8 @@
         if (bd.level !== 2 || a._on !== b._on || a._on === 'under') continue;
         if (Math.abs(a._y - b._y) > 1) continue;
         if (overlapDepth(a, b) > 1) {
-          a._warn.push('和' + bd.name + '挤在一起');
-          b._warn.push('和' + ad.name + '挤在一起');
+          a._warn.push('和' + nameOf(b) + '挤在一起');
+          b._warn.push('和' + nameOf(a) + '挤在一起');
         }
       }
     }
@@ -1075,7 +1131,7 @@
     var dzc = deskZc();
     state.items.forEach(function (it) {
       var v = views[it.uid];
-      if (v && (v.type !== it.type || v.tone !== it.tone)) {
+      if (v && v.key !== viewKey(it)) {
         disposeGroup(v.group);
         itemsGroup.remove(v.group);
         v = null;
@@ -1217,9 +1273,9 @@
     var ls = label('sel', 'slabel--sel');
     var it = selected != null ? findItem(selected) : null;
     if (it && !dragging) {
-      var dd = CAT[it.type];
-      ls.textContent = dd.name + ' · ' + dd.w + ' × ' + dd.d + ' cm';
-      project(k.x + it.x, it._y + dd.h + 6, dzc + it.z, ls);
+      var sdm = dimsOf(it);
+      ls.textContent = nameOf(it) + ' · ' + fmt(sdm.w) + ' × ' + fmt(sdm.d) + ' cm';
+      project(k.x + it.x, it._y + sdm.h + 6, dzc + it.z, ls);
     } else {
       ls.hidden = true;
     }
@@ -1230,7 +1286,7 @@
       var n = label('w' + o.uid, 'slabel--warn');
       n.textContent = '!';
       n.title = o._warn.join('；');
-      project(k.x + o.x, o._y + CAT[o.type].h + 4, dzc + o.z, n);
+      project(k.x + o.x, o._y + dimsOf(o).h + 4, dzc + o.z, n);
       used['w' + o.uid] = true;
     });
     Object.keys(labels).forEach(function (key) {
@@ -1317,7 +1373,7 @@
 
   // 拖到房间外面时拉回来
   function keepInRoom(it) {
-    var dd = CAT[it.type];
+    var dd = dimsOf(it);
     var r = Math.max(dd.w, dd.d) / 2 * 0.7;
     var rw = state.room.w;
     var minX = -rw / 2 + r - state.desk.x;
@@ -1481,7 +1537,7 @@
 
   function snapshot() {
     return JSON.stringify({ desk: state.desk, room: state.room, items: state.items.map(function (it) {
-      return { uid: it.uid, type: it.type, x: it.x, z: it.z, rot: it.rot, tone: it.tone };
+      return { uid: it.uid, type: it.type, x: it.x, z: it.z, rot: it.rot, tone: it.tone, p: it.p || null, sz: it.sz || null };
     }) });
   }
 
@@ -1553,16 +1609,22 @@
     paintList();
   }
 
-  function addItem(type) {
-    var dd = CAT[type];
+  function addItem(type, pid) {
     var k = state.desk;
     var it = mk(type, 0, 0, 0);
+    if (pid && PROD[pid]) it.p = pid;
+    // on 和 level 看素材，尺寸看型号
+    var dd = Object.create(CAT[type]);
+    var dm = dimsOf(it);
+    dd.w = dm.w;
+    dd.d = dm.d;
+    dd.h = dm.h;
     var candidates = [];
     if (type === 'lightbar') {
       var host = state.items.filter(function (o) { return CAT[o.type].monitor; })[0];
       if (host) {
         it.x = host.x;
-        it.z = host.z - CAT[host.type].d / 2 + 9;
+        it.z = host.z - dimsOf(host).d / 2 + 9;
         it.rot = host.rot;
         candidates = null;
       }
@@ -1613,7 +1675,7 @@
     syncScene();
     commit();
     paintAll();
-    D.toast(dd.name + ' 放好了，拖动可以换位置');
+    D.toast(nameOf(it) + ' 放好了，拖动可以换位置');
   }
 
   function removeItem(uid) {
@@ -1624,13 +1686,15 @@
     syncScene();
     commit();
     paintAll();
-    D.toast('删掉了' + CAT[it.type].name + '，可以撤销');
+    D.toast('删掉了' + nameOf(it) + '，可以撤销');
   }
 
   function duplicate(uid) {
     var it = findItem(uid);
     if (!it) return;
     var copy = mk(it.type, it.x + 8, it.z + 4, it.rot / DEG, it.tone);
+    copy.p = it.p || null;
+    if (it.sz) copy.sz = { w: it.sz.w, d: it.sz.d, h: it.sz.h };
     keepInRoom(copy);
     state.items.push(copy);
     selected = copy.uid;
@@ -1685,15 +1749,53 @@
   }
 
   function dims(dd) {
-    return dd.w + '×' + dd.d + (dd.h >= 5 ? '×' + Math.round(dd.h) : '');
+    return fmt(dd.w) + '×' + fmt(dd.d) + (dd.h >= 5 ? '×' + fmt(dd.h) : '');
   }
 
   var libTabs = $('lib-tabs');
   var lib = $('lib');
-  var activeGroup = 'screen';
+  var activeGroup = 'model';
+  var libSearch = $('lib-search');
+  var libQuery = '';
+
+  function assetButton(type, name, sub, label, onClick) {
+    var b = D.el('button', 'asset');
+    b.type = 'button';
+    b.innerHTML = '<span class="asset__icon">' + iconFor(type) + '</span>';
+    var text = D.el('span', 'asset__text');
+    text.appendChild(D.el('span', 'asset__name', name));
+    text.appendChild(D.el('span', 'asset__dims', sub));
+    b.appendChild(text);
+    b.setAttribute('aria-label', label);
+    b.addEventListener('click', onClick);
+    return b;
+  }
+
+  function paintModels() {
+    var q = libQuery.trim().toLowerCase();
+    var found = PROD_LIST.filter(function (p) {
+      return !q || (p.brand + ' ' + p.model + ' ' + p.short + ' ' + CAT[p.type].name).toLowerCase().indexOf(q) >= 0;
+    });
+    found.forEach(function (p) {
+      lib.appendChild(assetButton(p.type, p.short, p.brand + ' · ' + dims(p) + ' cm',
+        '放一个' + p.brand + ' ' + p.model + '（' + dims(p) + ' 厘米）', function () { addItem(p.type, p.id); }));
+    });
+    if (!found.length) {
+      var empty = D.el('p', 'lib__empty', '没找到这个型号。可以先放一个通用的，再在右边填上它的尺寸。');
+      lib.appendChild(empty);
+    }
+  }
 
   function paintLib() {
     lib.textContent = '';
+    libSearch.parentNode.hidden = activeGroup !== 'model';
+    if (activeGroup === 'model') {
+      paintModels();
+      Array.prototype.forEach.call(libTabs.children, function (c) {
+        c.setAttribute('aria-pressed', String(c.dataset.group === activeGroup));
+      });
+      return;
+    }
     ORDER.filter(function (id) { return CAT[id].group === activeGroup; }).forEach(function (id) {
       var dd = CAT[id];
       var b = D.el('button', 'asset');
@@ -1712,7 +1814,12 @@
     });
   }
 
-  GROUPS.forEach(function (gr) {
+  libSearch.addEventListener('input', function () {
+    libQuery = libSearch.value;
+    paintLib();
+  });
+
+  [['model', '按型号']].concat(GROUPS).forEach(function (gr) {
     var c = D.el('button', 'chip chip--sm', gr[1]);
     c.type = 'button';
     c.dataset.group = gr[0];
@@ -1742,7 +1849,7 @@
   }
 
   function gapText(it) {
-    var dd = CAT[it.type];
+    var dd = dimsOf(it);
     var k = state.desk;
     if (it._on === 'floor') {
       var toWall = Math.round(deskZc() + it.z - dd.d / 2);
@@ -1761,9 +1868,37 @@
     insp.hidden = !it;
     if (!it) return;
     var dd = CAT[it.type];
+    var dm = dimsOf(it);
+    var prod = it.p && PROD[it.p];
     $('insp-icon').innerHTML = iconFor(it.type);
-    $('insp-name').textContent = dd.name;
-    $('insp-dims').textContent = dd.w + ' × ' + dd.d + ' × ' + Math.round(dd.h) + ' cm';
+    $('insp-name').textContent = nameOf(it);
+    $('insp-dims').textContent = it.sz ? '自己填的尺寸' : (prod ? prod.brand + ' · ' + prod.model : '通用尺寸 · ' + dd.name);
+
+    // 型号：同类的几款可以直接换，换了以后按它的官方尺寸画
+    var sel = $('insp-model');
+    var options = compatible(it.type);
+    $('insp-model-field').hidden = !options.length;
+    sel.textContent = '';
+    var none = D.el('option', null, '通用尺寸');
+    none.value = '';
+    sel.appendChild(none);
+    options.forEach(function (o) {
+      var opt = D.el('option', null, o.brand + ' ' + o.model);
+      opt.value = o.id;
+      sel.appendChild(opt);
+    });
+    sel.value = prod ? prod.id : '';
+    var src = $('insp-src');
+    src.hidden = !prod || !!it.sz;
+    if (prod) src.href = prod.src;
+
+    // 外形尺寸：直接改数字就是自己家那件东西的尺寸
+    [['w', 'insp-w'], ['d', 'insp-d'], ['h', 'insp-h']].forEach(function (pair) {
+      var input = $(pair[1]);
+      if (document.activeElement !== input) input.value = fmt(dm[pair[0]]);
+    });
+    $('insp-size-reset').hidden = !it.sz;
+    $('insp-size-reset').textContent = prod ? '恢复成官方尺寸' : '恢复默认尺寸';
     var warn = $('insp-warn');
     warn.hidden = !it._warn.length;
     warn.textContent = it._warn.join('；');
@@ -1835,6 +1970,61 @@
   $('insp-del').addEventListener('click', function () { removeItem(selected); });
   $('insp-close').addEventListener('click', function () { select(null); });
 
+  $('insp-model').addEventListener('change', function () {
+    var it = findItem(selected);
+    if (!it) return;
+    var id = $('insp-model').value;
+    var prod = PROD[id];
+    if (prod) {
+      it.type = prod.type;
+      it.p = prod.id;
+      var dd = CAT[it.type];
+      if (dd.tones && dd.tones.indexOf(it.tone) < 0) it.tone = dd.tone;
+    } else {
+      it.p = null;
+    }
+    it.sz = null;
+    syncScene();
+    paintInspector();
+    paintList();
+    commit();
+  });
+
+  function setSize() {
+    var it = findItem(selected);
+    if (!it) return;
+    var cur = dimsOf(it);
+    var next = {
+      w: clamp(parseFloat($('insp-w').value) || cur.w, 1, 300),
+      d: clamp(parseFloat($('insp-d').value) || cur.d, 1, 300),
+      h: clamp(parseFloat($('insp-h').value) || cur.h, 0.2, 250)
+    };
+    if (next.w === cur.w && next.d === cur.d && next.h === cur.h) return;
+    // 填回来的正好是型号（或默认）的尺寸，就不算自己改过
+    var saved = it.sz;
+    it.sz = null;
+    var base = dimsOf(it);
+    it.sz = (next.w === base.w && next.d === base.d && next.h === base.h) ? null : next;
+    if (it.sz === saved) return;
+    syncScene();
+    paintInspector();
+    paintList();
+    commit();
+  }
+
+  ['insp-w', 'insp-d', 'insp-h'].forEach(function (id) {
+    $(id).addEventListener('change', setSize);
+  });
+  $('insp-size-reset').addEventListener('click', function () {
+    var it = findItem(selected);
+    if (!it) return;
+    it.sz = null;
+    syncScene();
+    paintInspector();
+    paintList();
+    commit();
+  });
+
   // ---------- 右侧：桌子和房间 ----------
   function bindSlider(id, get, set) {
     var range = $(id);
@@ -1880,8 +2070,30 @@
     });
   });
 
+  var presetBox = $('desk-presets');
+  ((window.DeskProducts && window.DeskProducts.desks) || []).forEach(function (pr) {
+    var b = D.el('button', 'chip chip--sm', pr.w + ' × ' + pr.d);
+    b.type = 'button';
+    b.dataset.w = pr.w;
+    b.dataset.d = pr.d;
+    if (pr.note) b.title = pr.note;
+    b.setAttribute('aria-label', '桌面 ' + pr.w + ' × ' + pr.d + ' 厘米' + (pr.note ? '（' + pr.note + '）' : ''));
+    b.addEventListener('click', function () {
+      state.desk.w = pr.w;
+      state.desk.d = pr.d;
+      syncScene();
+      paintAll();
+      commit();
+      goView(currentView || 'iso');
+    });
+    presetBox.appendChild(b);
+  });
+
   function paintDesk() {
     fitRoom(state);
+    Array.prototype.forEach.call(presetBox.children, function (b) {
+      b.setAttribute('aria-pressed', String(Number(b.dataset.w) === state.desk.w && Number(b.dataset.d) === state.desk.d));
+    });
     var maxX = (state.room.w - state.desk.w) / 2;
     $('desk-x').min = -maxX;
     $('desk-x').max = maxX;
@@ -1910,10 +2122,12 @@
     listEl.textContent = '';
     var order = state.items.slice().sort(function (a, b) {
       var rank = { desk: 0, under: 1, floor: 2 };
-      return (rank[a._on] - rank[b._on]) || (CAT[b.type].w * CAT[b.type].d - CAT[a.type].w * CAT[a.type].d);
+      var da = dimsOf(a);
+      var db = dimsOf(b);
+      return (rank[a._on] - rank[b._on]) || (db.w * db.d - da.w * da.d);
     });
     order.forEach(function (it) {
-      var dd = CAT[it.type];
+      var name = nameOf(it);
       var li = D.el('li', 'brow');
       if (it.uid === selected) li.classList.add('is-sel');
       if (it._warn.length) li.classList.add('is-warn');
@@ -1922,14 +2136,14 @@
       b.setAttribute('aria-pressed', String(it.uid === selected));
       b.innerHTML = '<span class="brow__icon" aria-hidden="true">' + iconFor(it.type) + '</span>';
       var text = D.el('span', 'brow__text');
-      text.appendChild(D.el('span', 'brow__name', dd.name));
-      var where = it._on === 'floor' ? '地上' : (it._on === 'under' ? '桌下' : (it._stack ? '垫在' + CAT[it._stack.type].name + ' 上' : '桌面'));
-      text.appendChild(D.el('span', 'brow__meta', it._warn.length ? it._warn.join('；') : where + ' · ' + dims(dd)));
+      text.appendChild(D.el('span', 'brow__name', name));
+      var where = it._on === 'floor' ? '地上' : (it._on === 'under' ? '桌下' : (it._stack ? '垫在' + nameOf(it._stack) + ' 上' : '桌面'));
+      text.appendChild(D.el('span', 'brow__meta', it._warn.length ? it._warn.join('；') : where + ' · ' + dims(dimsOf(it))));
       b.appendChild(text);
       b.addEventListener('click', function () { select(it.uid === selected ? null : it.uid); });
       var del = D.el('button', 'brow__del');
       del.type = 'button';
-      del.setAttribute('aria-label', '删掉：' + dd.name);
+      del.setAttribute('aria-label', '删掉：' + name);
       del.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7"></path></svg>';
       del.addEventListener('click', function () { removeItem(it.uid); });
       li.appendChild(b);
@@ -2110,7 +2324,7 @@
     screenOf: function (uid) {
       var it = findItem(uid);
       if (!it) return null;
-      tmpV.set(state.desk.x + it.x, it._y + CAT[it.type].h / 2, deskZc() + it.z).project(camera);
+      tmpV.set(state.desk.x + it.x, it._y + dimsOf(it).h / 2, deskZc() + it.z).project(camera);
       return { x: (tmpV.x + 1) / 2 * stage.clientWidth, y: (1 - tmpV.y) / 2 * stage.clientHeight };
     }
   };

@@ -156,6 +156,23 @@
   color: #ffffff;
 }
 
+.lib-search {
+  flex: none;
+  min-height: 40px;
+}
+
+.lib-search input {
+  height: 36px;
+  font-size: 13px;
+}
+
+.lib__empty {
+  padding: 8px 6px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
 .lib {
   display: flex;
   flex-direction: column;
@@ -485,6 +502,55 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+}
+
+.field__label--row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.field__label--row .link-underline {
+  min-height: 28px;
+  font-size: 12px;
+}
+
+.field-row--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sort-wrap--block,
+.sort-wrap--block .sort {
+  width: 100%;
+}
+
+.sort-wrap--block .sort {
+  min-height: 40px;
+  border-radius: var(--r-sm);
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+
+.insp__src {
+  align-self: flex-start;
+  min-height: 28px;
+  font-size: 12px;
+}
+
+.insp__hint {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.presets {
+  gap: 6px;
+}
+
+.presets .chip[aria-pressed='true'] {
+  background: var(--ink);
+  color: #ffffff;
 }
 
 .field__input {
@@ -907,6 +973,10 @@ input[type='range'] {
 
   .bpanel--lib .bpanel__head {
     padding-right: 14px;
+  }
+
+  .lib-search {
+    margin-right: 14px;
   }
 
   .lib-tabs {
