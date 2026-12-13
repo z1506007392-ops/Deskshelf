@@ -39,7 +39,8 @@
     }
   };
 
-  // 每个桌搭自己的简介和同款清单：[物品名, 品类, 参考价下限, 参考价上限]（人民币，示例数据，不是实时售价）
+  // 每个桌搭自己的简介和同款清单：[物品名, 品类, 参考价下限, 参考价上限, 平替]（人民币，示例数据，不是实时售价）
+  // 平替可省，写成 [平替物品名, 参考价下限, 参考价上限]，详情页会在那一行标「平替」。示例数据里还没有填
   var OVERRIDES = {
     'white-oak-minimal': {
       desc: '160 cm 的白橡木桌面配一块 27 寸屏，线全部走桌下，桌面上只留键盘、桌垫和一盏挂灯。适合想把工作区收干净、又不想显得冷清的人。',
@@ -161,7 +162,14 @@
       tags: [r[2]].concat(r[9]),
       desc: sample.desc,
       items: sample.items.map(function (item) {
-        return { name: item[0], kind: item[1], low: item[2] || 0, high: item[3] || 0 };
+        var alt = item[4];
+        return {
+          name: item[0],
+          kind: item[1],
+          low: item[2] || 0,
+          high: item[3] || 0,
+          alt: alt ? { name: alt[0], low: alt[1] || 0, high: alt[2] || 0 } : null
+        };
       }),
       idx: i,
       dark: dark,
