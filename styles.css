@@ -930,8 +930,12 @@ a.shot:active {
   padding: 24px 0 12px;
 }
 
-.goods {
+/* 好物页沿用清单的行样式，但它是一个普通列表：去掉列表缩进和分组之间的间距 */
+.items.goods {
+  gap: 0;
+  padding: 0;
   border-top: 0;
+  list-style: none;
 }
 
 .goods .goods__item {
@@ -1744,7 +1748,8 @@ a.shot:active {
 
 .similar__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  /* 固定四列：只有一两张时也保持卡片大小，不会被拉满整行 */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 28px 20px;
 }
 
@@ -2124,6 +2129,23 @@ a.shot:active {
   /* 点「同款清单」滚过去时，标题不贴着屏幕顶 */
   .items-section {
     scroll-margin-top: 16px;
+  }
+
+  .items-section__intro p {
+    max-width: none;
+  }
+
+  .items {
+    gap: 20px;
+  }
+
+  .item {
+    padding: 12px 0;
+  }
+
+  .similar__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 12px;
   }
 }
 
