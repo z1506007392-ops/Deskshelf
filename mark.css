@@ -1,0 +1,426 @@
+/* deskshelf 照片标注小工具（mark.html）专用的样式，通用的按钮、下拉框、提示条在 styles.css */
+
+.mark {
+  max-width: 1200px;
+  padding: 24px 0 var(--gap-section);
+}
+
+.mark__head h1 {
+  margin-top: 6px;
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.mark__lead {
+  max-width: 62ch;
+  margin-top: 10px;
+  color: var(--body);
+  line-height: 1.6;
+}
+
+.mark__steps {
+  display: grid;
+  gap: 18px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mstep {
+  padding: 22px clamp(16px, 2vw, 26px) 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+}
+
+.mstep__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.mstep__n {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #ffffff;
+  font: 600 12px/1 var(--mono);
+}
+
+.mstep__note {
+  max-width: 70ch;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.mstep__note:empty {
+  display: none;
+}
+
+.mark__pick {
+  margin-top: 14px;
+  max-width: 100%;
+}
+
+.mark__pick .sort {
+  max-width: 100%;
+}
+
+/* 选照片：把文件框藏在按钮里 */
+.mark__file {
+  position: relative;
+  margin-top: 14px;
+  overflow: hidden;
+}
+
+.mark__file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.mark__file:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- 照片列表 ---------- */
+
+.mphotos {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.mphotos:empty {
+  display: none;
+}
+
+.mphoto {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+
+.mphoto__thumb {
+  width: 96px;
+  height: 72px;
+  border-radius: var(--r-sm);
+  background: var(--panel);
+  object-fit: cover;
+}
+
+.mphoto__info {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mphoto__label {
+  width: min(220px, 100%);
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  font: inherit;
+  font-size: 14px;
+}
+
+.mphoto__meta {
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font: 12px/1.5 var(--mono);
+}
+
+.mphoto__meta--warn {
+  color: #9a3412;
+  font-family: var(--sans);
+}
+
+.mphoto__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+@media (max-width: 640px) {
+  .mphoto {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  .mphoto__thumb {
+    width: 72px;
+    height: 56px;
+  }
+
+  .mphoto__actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+
+/* ---------- 标注区：左边照片，右边清单 ---------- */
+
+.mboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+  gap: 20px;
+  margin-top: 16px;
+}
+
+@media (max-width: 900px) {
+  .mboard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.mstage {
+  border-radius: var(--r-xl);
+  background: var(--panel);
+}
+
+.mstage__empty {
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.mstage__empty[hidden] {
+  display: none;
+}
+
+/* 照片多大，标注层就多大，坐标按照片的宽高算百分比 */
+.mstage__frame {
+  position: relative;
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.mstage__frame[hidden] {
+  display: none;
+}
+
+.mstage__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.mstage__spots {
+  position: absolute;
+  inset: 0;
+}
+
+/* 编号点和详情页的一样，再加上选中态 */
+.mstage .spot {
+  animation: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+.mstage .spot.is-active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.3), 0 0 0 6px rgba(232, 84, 42, 0.28);
+}
+
+.mstage .spot.is-drag {
+  cursor: grabbing;
+  transform: scale(1.15);
+}
+
+.mitems {
+  position: sticky;
+  top: 16px;
+}
+
+.mitems__count {
+  color: var(--muted);
+  font: 12px/1.5 var(--mono);
+}
+
+.mgroup {
+  margin-top: 12px;
+}
+
+.mgroup__name {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.mgroup__list {
+  display: grid;
+  gap: 2px;
+  margin-top: 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.mitem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border-radius: var(--r-sm);
+}
+
+.mitem__pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mitem__num {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px dashed var(--border);
+  border-radius: 50%;
+  font: 600 11px/1 var(--mono);
+}
+
+.mitem.is-done .mitem__num {
+  border: 0;
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.mitem.is-active {
+  background: var(--chip);
+}
+
+.mitem.is-active .mitem__num {
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.mitem__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.mitem__clear {
+  min-height: 32px;
+  margin-right: 4px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.mitem__clear[hidden] {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mitem__pick:hover {
+    background: var(--chip);
+  }
+
+  .mitem__clear:hover {
+    color: var(--ink);
+  }
+}
+
+/* ---------- 输出 ---------- */
+
+.mfield {
+  display: grid;
+  gap: 6px;
+  max-width: 560px;
+  margin-top: 14px;
+}
+
+.mfield__label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.mfield__input {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  font: inherit;
+  font-size: 14px;
+}
+
+.mhow {
+  display: grid;
+  gap: 6px;
+  margin: 16px 0 0;
+  padding-left: 20px;
+  color: var(--body);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.mhow code {
+  font-family: var(--mono);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.mcode {
+  position: relative;
+  margin-top: 14px;
+}
+
+.mcode__text {
+  display: block;
+  width: 100%;
+  min-height: 220px;
+  padding: 16px 16px 60px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  color: var(--ink);
+  font: 12.5px/1.6 var(--mono);
+  white-space: pre;
+  resize: vertical;
+}
+
+.mcode__copy {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+}

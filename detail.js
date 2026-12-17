@@ -30,17 +30,31 @@
   $('setup-desc').textContent = setup.desc;
   $('creator-avatar').textContent = setup.by.charAt(0);
   $('creator-name').textContent = setup.by;
+  // photos.js 里写了原帖链接时，「查看原帖」直接跳过去
+  if (/^https:\/\//.test(setup.post)) {
+    var post = $('post-link');
+    post.href = setup.post;
+    post.target = '_blank';
+    post.rel = 'noopener noreferrer';
+    post.removeAttribute('data-soon');
+  }
 
   // ---------- 图集 ----------
-  // 真实照片到位之前，三张图是同一张桌子的三种线稿：正视、俯视、局部放大
-  // 大图是 3:2，缩略图是 4:3，线稿各按各的比例画
-  var MAIN_RATIO = 3 / 2;
+  // 有真实照片（写在 photos.js）时图集就是这些照片，大图的比例跟着第一张照片走，
+  // 后面几张比例不一样时完整放进去、两边留底色，换图时页面不跳。
+  // 没有照片时，三张图是同一张桌子的三种线稿：正视、俯视、局部放大；大图 3:2，缩略图 4:3
+  var PHOTOS = setup.photos;
+  var MAIN_RATIO = PHOTOS ? D.photoRatio(PHOTOS[0]) : 3 / 2;
   var THUMB_RATIO = 4 / 3;
-  var VIEWS = [
-    { label: '全景', art: function (ratio) { return Sketch.front(setup, { ratio: ratio }); } },
-    { label: '桌面俯拍', art: function (ratio) { return Sketch.top(setup, { ratio: ratio }); } },
-    { label: '细节', art: function (ratio) { return Sketch.front(setup, { ratio: ratio, zoom: true }); } }
-  ];
+  var VIEWS = PHOTOS
+    ? PHOTOS.map(function (photo, i) {
+      return { label: photo.label || (i === 0 ? '全景' : '图 ' + (i + 1)), photo: photo };
+    })
+    : [
+      { label: '全景', art: function (ratio) { return Sketch.front(setup, { ratio: ratio }); } },
+      { label: '桌面俯拍', art: function (ratio) { return Sketch.top(setup, { ratio: ratio }); } },
+      { label: '细节', art: function (ratio) { return Sketch.front(setup, { ratio: ratio, zoom: true }); } }
+    ];
 
   var main = $('main-shot');
   var mainArt = $('main-art');
@@ -49,6 +63,11 @@
   var onView = null; // 换图时通知标注那边（小卡收起来，切换按钮只在全景图上出现）
 
   D.paintShot(main, setup, null);
+  if (PHOTOS) {
+    main.classList.remove('shot--dark');
+    main.classList.add('shot--photo');
+    main.style.aspectRatio = String(MAIN_RATIO);
+  }
   // 和首页那张卡片同名，两页之间切换时浏览器会把卡片放大成这张大图
   main.style.viewTransitionName = 'shot-' + setup.slug;
   $('main-3d').hidden = !setup.d3;
@@ -57,7 +76,8 @@
     var thumb = D.el('button', 'thumb shot');
     thumb.type = 'button';
     thumb.setAttribute('aria-label', '查看图片：' + view.label);
-    D.paintShot(thumb, setup, view.art(THUMB_RATIO));
+    if (view.photo) D.paintShot(thumb, setup, null, view.photo);
+    else D.paintShot(thumb, setup, view.art(THUMB_RATIO));
     delete thumb.dataset.shot; // 缩略图不参与页面转场
     thumb.appendChild(D.el('span', 'shot__label', view.label));
     thumb.addEventListener('click', function () {
@@ -66,6 +86,22 @@
     $('thumbs').appendChild(thumb);
     return thumb;
   });
+  // 只有一张照片时不用缩略图
+  if (thumbs.length < 2) $('thumbs').hidden = true;
+
+  // 大图里的一张照片：完整放进去，不裁
+  function mainPhoto(photo) {
+    var img = document.createElement('img');
+    img.className = 'shot__photo shot__photo--fit';
+    img.src = photo.src;
+    img.alt = setup.title;
+    if (photo.w && photo.h) {
+      img.width = photo.w;
+      img.height = photo.h;
+    }
+    img.decoding = 'async';
+    return img;
+  }
 
   function show(index, animate) {
     if (index === current) return;
@@ -73,10 +109,16 @@
     thumbs.forEach(function (thumb, i) {
       thumb.setAttribute('aria-pressed', String(i === index));
     });
-    mainArt.innerHTML = VIEWS[index].art(MAIN_RATIO);
+    var view = VIEWS[index];
+    if (view.photo) {
+      mainArt.textContent = '';
+      mainArt.appendChild(mainPhoto(view.photo));
+    } else {
+      mainArt.innerHTML = view.art(MAIN_RATIO);
+    }
     $('spots').hidden = index !== 0; // 热点的位置只对全景图有效
     if (onView) onView(index);
-    mainLabel.textContent = '占位图 · ' + VIEWS[index].label;
+    mainLabel.textContent = view.photo ? view.label : '占位图 · ' + view.label;
     if (animate && mainArt.animate) {
       // 轻微的模糊把前后两张线稿接成一次变化，而不是两张图硬切
       mainArt.animate(
@@ -109,31 +151,9 @@
   // ---------- 同款清单 ----------
   // 清单按类别分组；组内保持数据里的顺序。编号按分好组之后的顺序重排，图上的热点用同一个编号。
   // 清单里的物品在全景图上有对应位置时，图上放一个带编号的热点，和清单里那一行互相联动。
-  // 位置现在来自线稿；换成真实照片后，改成每件物品在照片上的坐标即可
-  var GROUPS = [
-    ['桌椅', ['桌子', '椅子']],
-    ['屏幕和支架', ['显示器', '支架']],
-    ['键鼠和桌垫', ['键盘', '鼠标', '桌垫']],
-    ['灯光', ['灯具']],
-    ['理线和收纳', ['理线', '收纳']],
-    ['创作工具', ['绘图', '校色']],
-    ['配件和摆件', ['配件', '摆件']]
-  ];
-
-  function groupOf(kind) {
-    for (var g = 0; g < GROUPS.length; g++) {
-      if (GROUPS[g][1].indexOf(kind) >= 0) return g;
-    }
-    return GROUPS.length; // 没归类的品类放在最后的「其他」
-  }
-
-  var grouped = [];
-  for (var g = 0; g <= GROUPS.length; g++) {
-    var members = setup.items.filter(function (item) {
-      return groupOf(item.kind) === g;
-    });
-    if (members.length) grouped.push({ name: g < GROUPS.length ? GROUPS[g][0] : '其他', items: members });
-  }
+  // 有照片时位置来自 photos.js 里的 spots（每件物品单独标，用 mark.html 点出来）；
+  // 没有照片时来自线稿，每个品类只标第一件
+  var grouped = D.groupItems(setup.items);
 
   // 参考价：示例数据里的价格区间，不是实时售价
   function yuan(n) {
@@ -161,8 +181,41 @@
     $('items-total').textContent = '整套参考价约 ' + range(total.low, total.high) + '，价格只作参考，以购买页为准。';
   }
 
-  var spotAt = Sketch.spots(setup, MAIN_RATIO);
+  var spotAt = PHOTOS ? {} : Sketch.spots(setup, MAIN_RATIO);
   var usedKinds = {};
+
+  // 热点那一层要和第一张照片实际占的地方重合：照片比大图窄就左右留边，比大图扁就上下留边。
+  // 宽屏上大图有最大高度，实际比例可能和 MAIN_RATIO 不同，所以按大图真实的宽高算，窗口变了再算一次。
+  // box 是这一层在大图里的位置（百分比），弹出小卡时按它把照片上的坐标换算成大图上的坐标
+  var box = { left: 0, top: 0, width: 100, height: 100 };
+  function fitLayer() {
+    if (!PHOTOS || !PHOTOS[0].w || !PHOTOS[0].h) return;
+    var real = PHOTOS[0].w / PHOTOS[0].h;
+    var shown = main.clientWidth && main.clientHeight ? main.clientWidth / main.clientHeight : MAIN_RATIO;
+    box = { left: 0, top: 0, width: 100, height: 100 };
+    if (real < shown - 0.001) {
+      box.width = real / shown * 100;
+      box.left = (100 - box.width) / 2;
+    } else if (real > shown + 0.001) {
+      box.height = shown / real * 100;
+      box.top = (100 - box.height) / 2;
+    }
+    var layer = $('spots').style;
+    layer.left = box.left + '%';
+    layer.top = box.top + '%';
+    layer.width = box.width + '%';
+    layer.height = box.height + '%';
+    layer.right = 'auto';
+    layer.bottom = 'auto';
+  }
+  fitLayer();
+  if (PHOTOS) window.addEventListener('resize', fitLayer);
+
+  function photoSpot(item) {
+    var at = setup.spots && setup.spots[item.name];
+    if (!at || !(at[0] >= 0 && at[0] <= 100 && at[1] >= 0 && at[1] <= 100)) return null;
+    return { x: at[0], y: at[1] };
+  }
   var hotRow = null;
   var number = 0;
 
@@ -245,8 +298,13 @@
       li.appendChild(goLink(item, 'item__go'));
       list.appendChild(li);
 
-      var where = usedKinds[item.kind] ? null : spotAt[item.kind];
-      usedKinds[item.kind] = true;
+      var where;
+      if (PHOTOS) {
+        where = photoSpot(item);
+      } else {
+        where = usedKinds[item.kind] ? null : spotAt[item.kind];
+        usedKinds[item.kind] = true;
+      }
       if (where) {
         var spot = D.el('button', 'spot');
         spot.type = 'button';
@@ -333,15 +391,18 @@
     var H = main.clientHeight;
     var w = card.offsetWidth;
     var h = card.offsetHeight;
-    var x = entry.x / 100 * W;
-    var y = entry.y / 100 * H;
+    // entry.x / y 是热点那一层里的百分比，有照片时这一层不一定铺满大图
+    var px = box.left + entry.x * box.width / 100;
+    var py = box.top + entry.y * box.height / 100;
+    var x = px / 100 * W;
+    var y = py / 100 * H;
     var gap = 22;
-    var left = entry.x < 55 ? x + gap : x - gap - w;
+    var left = px < 55 ? x + gap : x - gap - w;
     left = Math.max(12, Math.min(left, W - w - 12));
     var top = Math.max(12, Math.min(y - h / 2, H - h - 12));
     card.style.left = left + 'px';
     card.style.top = top + 'px';
-    card.style.transformOrigin = (entry.x < 55 ? '0' : '100%') + ' 50%';
+    card.style.transformOrigin = (px < 55 ? '0' : '100%') + ' 50%';
   }
 
   function openPick(entry, event) {

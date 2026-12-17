@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>照片标注小工具 · deskshelf</title>
+<meta name="description" content="deskshelf 站内用的小工具：给桌搭放上真实照片，在照片上点出同款清单里每件物品的位置。">
+<!-- 站内自己用的工具页，不让搜索引擎收录 -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="mark.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<div class="wrap">
+
+<header class="site-header">
+  <a class="brand" href="index.html" translate="no">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="17" height="17" rx="4"></rect><path d="M2.5 13h17"></path><path d="M7 13V8.5h5V13"></path></svg>
+    deskshelf
+  </a>
+  <nav class="nav nav--main" aria-label="主导航">
+    <a href="index.html">桌搭</a>
+    <a href="goods.html">好物</a>
+    <a href="build.html">3D 摆一摆</a>
+  </nav>
+</header>
+
+<main id="main" class="mark" tabindex="-1">
+
+  <div class="mark__head">
+    <p class="path">/tools/mark</p>
+    <h1>照片标注小工具</h1>
+    <p class="mark__lead">给一张桌搭放上真实照片，再在第一张照片上点出同款清单里每件东西的位置。照片只在你自己的浏览器里处理，不会上传到任何地方。</p>
+  </div>
+
+  <ol class="mark__steps">
+
+    <li class="mstep">
+      <h2 class="mstep__title"><span class="mstep__n">1</span>选一张桌搭</h2>
+      <div class="sort-wrap mark__pick">
+        <label class="sr-only" for="m-setup">桌搭</label>
+        <select class="sort" id="m-setup"></select>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5L7 9l3.5-3.5"></path></svg>
+      </div>
+      <p class="mstep__note" id="m-setup-note"></p>
+    </li>
+
+    <li class="mstep">
+      <h2 class="mstep__title"><span class="mstep__n">2</span>放照片</h2>
+      <p class="mstep__note">可以放好几张，第一张是全景，编号标在它上面。只放博主授权过的照片。</p>
+      <label class="btn btn--sm mark__file">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9"></path></svg>
+        选照片
+        <input type="file" id="m-files" accept="image/jpeg,image/png,image/webp" multiple>
+      </label>
+      <ul class="mphotos" id="m-photos"></ul>
+    </li>
+
+    <li class="mstep">
+      <h2 class="mstep__title"><span class="mstep__n">3</span>在照片上点出每件东西</h2>
+      <p class="mstep__note">先在右边选中一件，再点照片上它所在的位置，点完自动跳到下一件。编号点可以拖动微调；选中编号点后，方向键挪一点，Delete 删掉。</p>
+      <div class="mboard">
+        <div class="mstage" id="m-stage">
+          <p class="mstage__empty" id="m-stage-empty">先在第 2 步放一张照片</p>
+          <div class="mstage__frame" id="m-frame" hidden>
+            <img class="mstage__img" id="m-img" alt="">
+            <div class="mstage__spots" id="m-spots"></div>
+          </div>
+        </div>
+        <div class="mitems">
+          <p class="mitems__count" id="m-count"></p>
+          <div id="m-items"></div>
+        </div>
+      </div>
+    </li>
+
+    <li class="mstep">
+      <h2 class="mstep__title"><span class="mstep__n">4</span>复制到 photos.js</h2>
+      <label class="mfield">
+        <span class="mfield__label">博主原帖链接（可不填）</span>
+        <input class="mfield__input" type="url" id="m-post" placeholder="https://" autocomplete="off">
+      </label>
+      <ol class="mhow" id="m-how"></ol>
+      <div class="mcode">
+        <textarea class="mcode__text" id="m-code" readonly spellcheck="false" aria-label="生成的代码"></textarea>
+        <button type="button" class="btn btn--dark btn--sm mcode__copy" id="m-copy">复制代码</button>
+      </div>
+    </li>
+
+  </ol>
+</main>
+
+</div>
+
+<script src="sketch.js"></script>
+<script src="photos.js"></script>
+<script src="shared.js"></script>
+<script src="mark.js"></script>
+</body>
+</html>

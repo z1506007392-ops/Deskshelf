@@ -7,6 +7,45 @@
   var LIGHT = ['#EFEAE2', '#E6ECE8', '#E9E6F0', '#F1E7E1', '#E3EAF1', '#EDEDEB', '#F2EEDC'];
   var DARK = ['#17181C', '#1E1B26', '#101418'];
 
+  // 真实照片写在 photos.js 里；没有那个文件或者没写的桌搭用线稿
+  var PHOTOS = window.DESKSHELF_PHOTOS || {};
+
+  // 照片的宽高比，太窄太扁的收在 4:5 到 2:1 之间，放进卡片和大图时不会过长过扁
+  function photoRatio(photo) {
+    var n = photo && photo.w > 0 && photo.h > 0 ? photo.w / photo.h : 1.5;
+    return Math.round(Math.min(2, Math.max(0.8, n)) * 1000) / 1000;
+  }
+
+  // 同款清单的分组，详情页和标注小工具共用，两边的编号才对得上。没归类的品类放在最后的「其他」
+  var GROUPS = [
+    ['桌椅', ['桌子', '椅子']],
+    ['屏幕和支架', ['显示器', '支架']],
+    ['键鼠和桌垫', ['键盘', '鼠标', '桌垫']],
+    ['灯光', ['灯具']],
+    ['理线和收纳', ['理线', '收纳']],
+    ['创作工具', ['绘图', '校色']],
+    ['配件和摆件', ['配件', '摆件']]
+  ];
+
+  function groupOf(kind) {
+    for (var g = 0; g < GROUPS.length; g++) {
+      if (GROUPS[g][1].indexOf(kind) >= 0) return g;
+    }
+    return GROUPS.length;
+  }
+
+  // 按分组排好的清单：[{ name: 组名, items: [...] }]，组内保持数据里的顺序
+  function groupItems(items) {
+    var grouped = [];
+    for (var g = 0; g <= GROUPS.length; g++) {
+      var members = items.filter(function (item) {
+        return groupOf(item.kind) === g;
+      });
+      if (members.length) grouped.push({ name: g < GROUPS.length ? GROUPS[g][0] : '其他', items: members });
+    }
+    return grouped;
+  }
+
   // 每个分类一份兜底的简介和清单：新加的桌搭还没写自己的清单时用它（没有参考价）
   var CAT_SAMPLE = {
     '极简': {
@@ -149,11 +188,17 @@
   ].map(function (r, i) {
     var dark = r[2] === '电竞';
     var sample = OVERRIDES[r[0]] || CAT_SAMPLE[r[2]];
+    // photos.js 里写了照片的桌搭用照片，卡片比例跟着第一张照片走
+    var real = PHOTOS[r[0]];
+    var photos = real && real.photos && real.photos.length ? real.photos : null;
     return {
       slug: r[0],
       title: r[1],
       cat: r[2],
-      ratio: r[3],
+      ratio: photos ? String(photoRatio(photos[0])) : r[3],
+      photos: photos,
+      post: (real && real.post) || '',
+      spots: (photos && real.spots) || null,
       d3: !!r[4],
       by: r[5],
       saved: r[6],
@@ -266,15 +311,36 @@
   }
 
   // 给占位图上色并放进线稿。data-shot 记着是哪张桌搭，页面转场靠它配对
-  function paintShot(shot, it, art) {
+  // 传了 photo 时放照片，不放线稿；照片没加载出来之前露的是同一块底色
+  function paintShot(shot, it, art, photo) {
     shot.dataset.shot = it.slug;
     shot.style.setProperty('--shot-bg', it.bg);
-    shot.classList.toggle('shot--dark', it.dark);
-    if (art) {
+    shot.classList.toggle('shot--dark', it.dark && !photo);
+    shot.classList.toggle('shot--photo', !!photo);
+    if (photo) {
+      shot.appendChild(photoArt(photo, it.title));
+    } else if (art) {
       var holder = el('span', 'shot__art');
       holder.innerHTML = art;
       shot.appendChild(holder);
     }
+  }
+
+  // 一张照片：外面套一层 shot__art，悬停放大和换图动画跟线稿共用
+  function photoArt(photo, alt, eager) {
+    var holder = el('span', 'shot__art');
+    var img = document.createElement('img');
+    img.className = 'shot__photo';
+    img.src = photo.src;
+    img.alt = alt || '';
+    if (photo.w && photo.h) {
+      img.width = photo.w;
+      img.height = photo.h;
+    }
+    img.decoding = 'async';
+    if (!eager) img.loading = 'lazy';
+    holder.appendChild(img);
+    return holder;
   }
 
   // 传了 ratio（比如 4 / 5）时比例由外层样式定，线稿按这个比例画；不传就用桌搭自己的占位比例
@@ -286,7 +352,8 @@
     shot.href = detailUrl(it);
     shot.setAttribute('aria-label', '查看桌搭：' + it.title);
     if (!ratio) shot.style.aspectRatio = it.ratio;
-    paintShot(shot, it, window.DeskSketch.front(it, { ratio: ratio }));
+    if (it.photos) paintShot(shot, it, null, it.photos[0]);
+    else paintShot(shot, it, window.DeskSketch.front(it, { ratio: ratio }));
     if (it.d3) {
       var tag = el('span', 'tag-3d');
       // 窄卡片上只留「3D」，给右上角的收藏按钮让位置
@@ -476,6 +543,9 @@
     detailUrl: detailUrl,
     tagUrl: tagUrl,
     paintShot: paintShot,
+    photoArt: photoArt,
+    photoRatio: photoRatio,
+    groupItems: groupItems,
     card: card,
     motionOK: motionOK,
     transition: transition,
