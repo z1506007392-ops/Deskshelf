@@ -260,7 +260,7 @@
     update(true);
   }
 
-  $count.textContent = '/setups · ' + D.SETUPS.length.toLocaleString('en-US') + ' 张真实桌搭';
+  $count.textContent = '/setups · ' + D.SETUPS.length.toLocaleString('en-US') + ' 张桌搭';
 
   D.CATS.forEach(function (label) {
     var chip = D.el('button', 'chip', label);

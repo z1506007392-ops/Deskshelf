@@ -30,6 +30,11 @@
   $('setup-desc').textContent = setup.desc;
   $('creator-avatar').textContent = setup.by.charAt(0);
   $('creator-name').textContent = setup.by;
+  if (setup.rendered) {
+    document.querySelector('.creator__note').textContent = 'Blender 建模与渲染 · 尺寸为估算值';
+    $('post-link').remove();
+    document.querySelector('.items-section__intro > p').textContent = '点全景图上的编号查看对应物品。显示器、挂灯和悬臂在 3D 中可以一起移动。';
+  }
   // photos.js 里写了原帖链接时，「查看原帖」直接跳过去
   if (/^https:\/\//.test(setup.post)) {
     var post = $('post-link');
@@ -289,13 +294,13 @@
       var name = D.el('p', 'item__name', item.name);
       if (item.alt) name.appendChild(altTag());
       text.appendChild(name);
-      text.appendChild(D.el('p', 'item__meta', item.kind + ' · ' + priceText(item.low, item.high)));
+      text.appendChild(D.el('p', 'item__meta', setup.rendered ? item.kind : item.kind + ' · ' + priceText(item.low, item.high)));
       if (item.alt) {
         text.appendChild(D.el('p', 'item__alt', '平替：' + item.alt.name + ' · ' + priceText(item.alt.low, item.alt.high)));
       }
       li.appendChild(thumb);
       li.appendChild(text);
-      li.appendChild(goLink(item, 'item__go'));
+      if (!setup.rendered) li.appendChild(goLink(item, 'item__go'));
       list.appendChild(li);
 
       var where;
@@ -351,7 +356,7 @@
     var name = D.el('p', 'pick__name', item.name);
     name.id = nameId;
     text.appendChild(name);
-    text.appendChild(D.el('p', 'pick__price', priceText(item.low, item.high)));
+    if (!setup.rendered) text.appendChild(D.el('p', 'pick__price', priceText(item.low, item.high)));
     if (item.alt) {
       var alt = D.el('p', 'pick__alt');
       alt.appendChild(altTag());
@@ -370,7 +375,7 @@
       closePick(false);
       jumpTo(entry.row);
     });
-    actions.appendChild(go);
+    if (!setup.rendered) actions.appendChild(go);
     actions.appendChild(jump);
     holder.appendChild(actions);
 
@@ -504,8 +509,15 @@
         setup.width + ' cm 宽、' + setup.depth + ' cm 深'
     );
 
+    if (setup.rendered && PHOTOS) {
+      var preview = mainPhoto(PHOTOS[1] || PHOTOS[0]);
+      preview.style.cssText = 'display:block;width:100%;height:auto;position:static;border-radius:12px';
+      preview.loading = 'lazy';
+      $('replica-svg').replaceWith(preview);
+      $('replica-desc').textContent = '按 152 × 75 cm 桌面重建。打开 3D 后可以挪动设备、调整桌子尺寸，检查摆放空间。';
+    }
     // 滚到这里时把线稿一笔一笔画出来，只画一次
-    if (D.motionOK() && 'IntersectionObserver' in window) {
+    if ($('replica-svg') && D.motionOK() && 'IntersectionObserver' in window) {
       Array.prototype.forEach.call(replica.querySelectorAll('svg path, svg ellipse'), function (stroke, i) {
         stroke.setAttribute('pathLength', '1');
         // 两个值分别对应描边和填充：先描完线，再把面填上

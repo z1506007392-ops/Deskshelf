@@ -502,6 +502,10 @@
       room: { w: Math.max(300, round(w + 120, 10)), d: 300 },
       items: []
     };
+    if (onyx && s.slug === 'onyx') {
+      st.items = onyx.layout(mk);
+      return st;
+    }
     var items = st.items;
     function add(type, x, z, rot, tone) {
       var it = mk(type, round(x, 0.5), round(z, 0.5), rot, tone);
@@ -735,6 +739,12 @@
   var params = new URLSearchParams(window.location.search);
   var slug = params.get('slug');
   var setup = slug ? D.find(slug) : null;
+  var onyx = setup && setup.slug === 'onyx' ? window.DeskOnyx : null;
+  var detailed = false;
+  if (onyx) {
+    WALL_GAP = 12; // 给悬臂关节留出桌后空间
+    onyx.register(CAT, def);
+  }
   var KEY = 'deskshelf:3d:' + (setup ? setup.slug : 'blank');
 
   function initialState() {
@@ -781,7 +791,8 @@
     $('source-link').href = D.detailUrl(setup);
     var shot = $('source-shot');
     shot.href = D.detailUrl(setup);
-    D.paintShot(shot, setup, Sketch.front(setup, { ratio: 4 / 3 }));
+    if (setup.photos) D.paintShot(shot, setup, null, setup.photos[0]);
+    else D.paintShot(shot, setup, Sketch.front(setup, { ratio: 4 / 3 }));
     delete shot.dataset.shot;
   } else {
     $('b-path').textContent = '/3d/blank';
@@ -859,7 +870,7 @@
 
   function disposeGroup(g) {
     g.traverse(function (o) {
-      if (o.geometry) o.geometry.dispose();
+      if (o.geometry && !o.userData.onyx) o.geometry.dispose();
     });
     while (g.children.length) g.remove(g.children[0]);
   }
@@ -900,28 +911,30 @@
     var d = k.d;
     var top = k.h - TOP_T;
     var frame = k.style === 'lift' ? (k.tone === 'white' ? 'white' : 'black') : k.tone;
-    var deskTop = box(deskGroup, w, TOP_T, d, 0, top, 0, k.tone);
-    deskTop.userData.desk = true;
-    if (k.style === 'legs') {
-      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) {
-        box(deskGroup, 4, top, 4, c[0] * (w / 2 - 6), 0, c[1] * (d / 2 - 6), frame);
-      });
-      box(deskGroup, w - 16, 6, 2, 0, top - 6, -d / 2 + 6, frame);
-    } else if (k.style === 'lift') {
-      [-1, 1].forEach(function (s) {
-        var x = s * (w / 2 - 14);
-        box(deskGroup, 6, 3, d - 8, x, 0, 0, frame);
-        box(deskGroup, 7.5, top - 12, 5.5, x, 3, 0, frame);
-        box(deskGroup, 6, top - 18, 4, x, 7, 0, frame);
-        box(deskGroup, 5, 3, d - 12, x, top - 3, 0, frame);
-      });
-      box(deskGroup, w - 28 - 6, 4, 4, 0, top - 5, -d / 6, frame);
-      box(deskGroup, 8, 1.6, 4, w / 2 - 22, top - 1.6, d / 2 - 4, 'dark');
-    } else {
-      [-1, 1].forEach(function (s) {
-        box(deskGroup, 2.5, top, d - 4, s * (w / 2 - 2.5), 0, 0, frame);
-      });
-      box(deskGroup, w - 8, 28, 1.5, 0, top - 28, -d / 2 + 6, frame);
+    if (!(onyx && onyx.desk(deskGroup, k))) {
+      var deskTop = box(deskGroup, w, TOP_T, d, 0, top, 0, k.tone);
+      deskTop.userData.desk = true;
+      if (k.style === 'legs') {
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (c) {
+          box(deskGroup, 4, top, 4, c[0] * (w / 2 - 6), 0, c[1] * (d / 2 - 6), frame);
+        });
+        box(deskGroup, w - 16, 6, 2, 0, top - 6, -d / 2 + 6, frame);
+      } else if (k.style === 'lift') {
+        [-1, 1].forEach(function (s) {
+          var x = s * (w / 2 - 14);
+          box(deskGroup, 6, 3, d - 8, x, 0, 0, frame);
+          box(deskGroup, 7.5, top - 12, 5.5, x, 3, 0, frame);
+          box(deskGroup, 6, top - 18, 4, x, 7, 0, frame);
+          box(deskGroup, 5, 3, d - 12, x, top - 3, 0, frame);
+        });
+        box(deskGroup, w - 28 - 6, 4, 4, 0, top - 5, -d / 6, frame);
+        box(deskGroup, 8, 1.6, 4, w / 2 - 22, top - 1.6, d / 2 - 4, 'dark');
+      } else {
+        [-1, 1].forEach(function (s) {
+          box(deskGroup, 2.5, top, d - 4, s * (w / 2 - 2.5), 0, 0, frame);
+        });
+        box(deskGroup, w - 8, 28, 1.5, 0, top - 28, -d / 2 + 6, frame);
+      }
     }
     // 尺寸参考线：桌面前沿和右沿外侧，各带两头的短竖线
     var gp = [];
@@ -945,7 +958,7 @@
 
   function viewKey(it) {
     var dm = dimsOf(it);
-    return [it.type, it.tone, dm.w, dm.d, dm.h].join('|');
+    return [it.type, it.tone, dm.w, dm.d, dm.h, detailed].join('|');
   }
 
   function buildItem(it) {
@@ -2310,6 +2323,24 @@
   if (hashMatch && window.history.replaceState) {
     window.history.replaceState(null, '', window.location.pathname + window.location.search);
     persist();
+  }
+
+  if (onyx) {
+    stage.dataset.model = 'loading';
+    stage.setAttribute('aria-busy', 'true');
+    onyx.load().then(function () {
+      detailed = true;
+      deskKey = '';
+      var rim = new T.DirectionalLight(0xe6f2ff, 2.5);
+      rim.position.set(120, 180, -100);
+      scene.add(rim);
+      syncScene();
+      stage.dataset.model = 'ready';
+    }).catch(function (err) {
+      console.warn('Onyx', err);
+      stage.dataset.model = 'fallback';
+      D.toast('精细模型加载失败，已使用简化模型。可刷新重试。');
+    }).finally(function () { stage.removeAttribute('aria-busy'); });
   }
 
   // 给自动化测试和调试留一个口子
