@@ -830,6 +830,7 @@
   if (!renderer) {
     $('fallback').hidden = false;
     canvas.hidden = true;
+    document.body.classList.add('no-3d');
     return;
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));

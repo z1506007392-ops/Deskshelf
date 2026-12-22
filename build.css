@@ -1022,8 +1022,15 @@ input[type='range'] {
     width: 100%;
   }
 
+  /* 第一行整行放「载入桌搭」，第二行撤销、重做、复制链接、导出图片 */
   .bbar__tools .sort-wrap {
-    flex: 1 1 140px;
+    flex: 1 1 100%;
+  }
+
+  #b-share,
+  #b-export {
+    flex: 1 1 0;
+    min-width: 0;
   }
 
   .bbar__tools .sort {
@@ -1058,6 +1065,21 @@ input[type='range'] {
   .bpanel--side {
     padding: 0 14px 14px;
   }
+}
+
+/* ---------- 打不开 3D 时 ---------- */
+
+/* 浏览器不支持 WebGL：素材库、视角和缩放按钮都用不了，收起来只留提示 */
+.no-3d .bpanel--lib,
+.no-3d .stage__views,
+.no-3d .stage__zoom,
+.no-3d .stage__hint,
+.no-3d .bbar .bgroup,
+.no-3d #b-share,
+.no-3d #b-export,
+.no-3d .bpanel--side .bsec:not(.source),
+.no-3d .bkeys {
+  display: none;
 }
 
 /* ---------- 减少动态效果 ---------- */
