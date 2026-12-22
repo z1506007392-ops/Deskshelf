@@ -7,8 +7,8 @@
 <meta name="description" content="deskshelf 3D 小工具：把博主的桌面布局搬进 3D，拖一拖、换成你家桌子的尺寸，看看放不放得下。">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="build.css">
+<link rel="stylesheet" href="styles.css?v=b1">
+<link rel="stylesheet" href="build.css?v=b1">
 </head>
 <body class="is-builder">
 <a class="skip" href="#main">跳到正文</a>
@@ -66,6 +66,15 @@
     </div>
   </div>
 
+  <!-- 打开别人分享的布局、而自己也摆过这张时才出现 -->
+  <div class="bshared" id="b-shared" role="note" hidden>
+    <p>这是别人分享的布局，单独存着，没有动你自己的那份。</p>
+    <div class="bshared__actions">
+      <a class="btn btn--sm" id="b-mine" href="build.html">回到我的布局</a>
+      <button type="button" class="btn btn--dark btn--sm" id="b-take">用这份替换我的</button>
+    </div>
+  </div>
+
   <div class="bbody">
 
     <!-- 素材库 -->
@@ -104,7 +113,16 @@
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 10.5l9-9 4 4-9 9z"></path><path d="M4.5 7.5l1.5 1.5M6.5 5.5l1 1M8.5 3.5l1.5 1.5"></path></svg>
         </button>
       </div>
-      <p class="stage__hint" id="hint"><span class="hint--fine">拖物品移动 · 拖空白处转视角 · 滚轮缩放 · 右键拖动平移</span><span class="hint--touch">单指拖物品或转视角 · 双指缩放</span></p>
+      <p class="stage__hint" id="hint"><span class="hint--fine">拖物品移动 · 拖空白处转视角 · 滚轮缩放 · 右键拖动平移</span><span class="hint--touch">单指拖物品或转视角 · 双指缩放和平移</span></p>
+      <!-- 窄屏上选中物品后的常用操作，完整设置在下面的设置栏 -->
+      <div class="qbar" id="qbar" role="group" aria-label="选中的物品" hidden>
+        <span class="qbar__name" id="q-name"></span>
+        <button type="button" class="ibtn" id="q-ccw" aria-label="向左转 15 度"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3.5v3.5h3.5"></path><path d="M3.4 7A5 5 0 1 1 5 11.6"></path></svg></button>
+        <button type="button" class="ibtn" id="q-cw" aria-label="向右转 15 度"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3.5v3.5H9.5"></path><path d="M12.6 7A5 5 0 1 0 11 11.6"></path></svg></button>
+        <button type="button" class="ibtn" id="q-dup" aria-label="复制一件"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect><path d="M10.5 3.5v-1h-8v8h1"></path></svg></button>
+        <button type="button" class="ibtn btn--danger" id="q-del" aria-label="删掉"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5v-2h3v2M4.5 4.5l.5 9h6l.5-9"></path></svg></button>
+        <button type="button" class="ibtn" id="q-more" aria-label="尺寸、颜色和更多设置"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6L8 10.5 12.5 6"></path></svg></button>
+      </div>
       <div class="stage__fallback" id="fallback" hidden>
         <p class="empty__title">这个浏览器打不开 3D 场景。</p>
         <p class="empty__desc">换一个新版的 Chrome、Edge 或 Safari 试试，或者检查一下是不是关掉了硬件加速。</p>
@@ -254,7 +272,7 @@
           <p class="source__by" id="source-by"></p>
           <div class="source__actions">
             <a class="link-underline" id="source-link" href="#">看原图和同款清单</a>
-            <button type="button" class="link-underline" id="b-reset">恢复成博主的布局</button>
+            <button type="button" class="link-underline" id="b-reset">恢复成最初的布局</button>
           </div>
         </div>
       </section>
@@ -270,9 +288,9 @@
 <script src="vendor/three.min.js"></script>
 <script src="sketch.js"></script>
 <script src="photos.js?v=onyx1"></script>
-<script src="shared.js?v=onyx1"></script>
+<script src="shared.js?v=b1"></script>
 <script src="products.js"></script>
 <script src="onyx.js"></script>
-<script src="build.js?v=onyx1"></script>
+<script src="build.js?v=b1"></script>
 </body>
 </html>

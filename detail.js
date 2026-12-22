@@ -499,8 +499,8 @@
     $('open-3d').href = buildUrl;
     $('dock-3d').href = buildUrl;
     $('replica-desc').textContent =
-      '这套桌搭的布局已经复刻好：' + setup.width + ' × ' + setup.depth + ' cm 桌面，' +
-      setup.items.length + ' 件物品各就各位。拖一拖、换一换、量一量，看看放到你家合不合适。';
+      '已经按 ' + setup.width + ' × ' + setup.depth + ' cm 的桌面和同款清单摆好了大概的样子。' +
+      '拖一拖、换一换、量一量，看看放到你家合不合适。';
     $('replica-w').textContent = setup.width + ' cm';
     $('replica-d').textContent = setup.depth + ' cm';
     $('replica-svg').setAttribute(

@@ -246,7 +246,7 @@
     }
   });
 
-  def('mat', { name: '桌垫 90 × 40', group: 'top', kind: '桌垫', w: 90, d: 40, h: 0.4, level: 0, platform: 0.4, tone: 'felt', tones: ['felt', 'fabric', 'sand', 'sage', 'walnut'], build: function (g, t) { box(g, 90, 0.4, 40, 0, 0, 0, t, { shadow: false }); } });
+  def('mat', { name: '桌垫 90 × 40', group: 'top', kind: '桌垫', w: 90, d: 40, h: 0.4, level: 0, platform: 0.4, tone: 'felt', tones: ['felt', 'fabric', 'black', 'sand', 'sage', 'walnut'], build: function (g, t) { box(g, 90, 0.4, 40, 0, 0, 0, t, { shadow: false }); } });
   def('matS', { name: '桌垫 70 × 30', group: 'top', kind: '桌垫', w: 70, d: 30, h: 0.4, level: 0, platform: 0.4, tone: 'felt', tones: ['felt', 'fabric', 'sand', 'sage', 'walnut'], build: function (g, t) { box(g, 70, 0.4, 30, 0, 0, 0, t, { shadow: false }); } });
   def('matXL', { name: '大号鼠标垫 120 × 50', group: 'top', kind: '桌垫', w: 120, d: 50, h: 0.3, level: 0, platform: 0.3, tone: 'black', tones: ['black', 'fabric', 'felt', 'sand'], build: function (g, t) { box(g, 120, 0.3, 50, 0, 0, 0, t, { shadow: false }); } });
   def('riser', {
@@ -386,7 +386,7 @@
   });
   def('pc', { name: '主机', group: 'floor', kind: '配件', on: 'floor', w: 21, d: 45, h: 45, tone: 'dark', tones: ['dark', 'white', 'black'], build: pcBuild });
   def('chair', {
-    name: '办公椅', group: 'floor', kind: '椅子', on: 'floor', w: 64, d: 64, h: 108, tone: 'fabric', tones: ['fabric', 'dark', 'light', 'sand'],
+    name: '办公椅', group: 'floor', kind: '椅子', on: 'floor', w: 64, d: 64, h: 108, tone: 'fabric', tones: ['fabric', 'dark', 'black', 'light', 'sand'],
     build: function (g, t) {
       for (var i = 0; i < 5; i++) {
         var a = i / 5 * PI * 2 + PI / 2;
@@ -437,6 +437,75 @@
   def('rug', { name: '地毯 160 × 120', group: 'floor', kind: '桌垫', on: 'floor', w: 160, d: 120, h: 0.8, level: 0, platform: 0.8, tone: 'rug', tones: ['rug', 'sand', 'sage', 'fabric'], build: function (g, t) { box(g, 160, 0.8, 120, 0, 0, 0, t, { shadow: false }); } });
 
   TONE_NAME.rug = '燕麦';
+
+  // ---- 个别桌搭的主角 ----
+  def('wheel', {
+    name: '方向盘底座', group: 'deco', kind: '配件', w: 32, d: 34, h: 32, tone: 'black', tones: ['black', 'dark'],
+    build: function (g, t) {
+      box(g, 14, 12, 20, 0, 0, -7, t);
+      rod(g, [0, 14, 2], [0, 17, 10], 2, 'steel');
+      var p = pivot(g, 0, 17, 11, -0.35);
+      part(p, new T.TorusGeometry(13.5, 1.5, 10, 36), t, 0, 0, 0, { edge: 60 });
+      cyl(p, 3.4, 3.4, 1.6, 0, -0.8, 0, 'dark', { rx: PI / 2 });
+      box(p, 24, 2, 0.8, 0, -1, 0, 'steel', { noEdge: true });
+      box(p, 2, 12, 0.8, 0, -12.5, 0, 'steel', { noEdge: true });
+    }
+  });
+  def('pedals', {
+    name: '踏板组', group: 'floor', kind: '配件', on: 'floor', w: 42, d: 32, h: 26, tone: 'dark', tones: ['dark', 'black', 'metal'],
+    build: function (g, t) {
+      box(g, 42, 3, 30, 0, 0, 0, t);
+      [-13, 0, 13].forEach(function (x) {
+        var p = pivot(g, x, 3, -6, -0.35);
+        box(p, 1.4, 14, 1.4, 0, 0, 0, 'steel', { noEdge: true });
+        box(p, 6, 10, 1, 0, 12, 0.8, 'metal');
+      });
+    }
+  });
+  def('lightbox', {
+    name: '看样灯箱', group: 'deco', kind: '灯具', w: 42, d: 26, h: 36, tone: 'light', tones: ['light', 'white', 'dark'],
+    build: function (g, t) {
+      box(g, 42, 1.4, 26, 0, 0, 0, t);
+      box(g, 42, 5, 26, 0, 31, 0, t);
+      box(g, 1.4, 29.6, 26, -20.3, 1.4, 0, t);
+      box(g, 1.4, 29.6, 26, 20.3, 1.4, 0, t);
+      box(g, 39.2, 29.6, 1, 0, 1.4, -12.5, 'white');
+      box(g, 34, 0.5, 6, 0, 30.4, 2, 'keys', { shadow: false });
+      box(g, 16, 0.3, 11, -3, 1.4, 1, 'book3', { ry: 0.1, shadow: false });
+    }
+  });
+  def('ladder', {
+    name: '梯形置物架', group: 'floor', kind: '收纳', on: 'floor', w: 50, d: 36, h: 160, tone: 'oak', tones: ['oak', 'walnut', 'white', 'black'],
+    build: function (g, t) {
+      [-1, 1].forEach(function (s) {
+        rod(g, [s * 23.5, 0, 16], [s * 23.5, 160, -15], 1.3, t);
+        rod(g, [s * 23.5, 0, -15], [s * 23.5, 160, -16.5], 1.3, t);
+      });
+      [[22, 30], [60, 24], [98, 17], [134, 11]].forEach(function (l) {
+        box(g, 47, 1.8, l[1], 0, l[0], -16 + l[1] / 2, t);
+      });
+      box(g, 14, 18, 12, -12, 23.8, -5, 'book2');
+      box(g, 9, 16, 10, 12, 61.8, -6, 'book3');
+      cyl(g, 4.4, 3.6, 8, -11, 99.8, -7, 'pot');
+      blob(g, 6, -11, 113, -7, 'leaf');
+    }
+  });
+  // wall：挂在后墙上，只能左右挪；h 从地面算到最高处
+  def('pegboard', {
+    name: '墙上洞洞板', group: 'deco', kind: '收纳', on: 'floor', wall: true, w: 120, d: 2.6, h: 148, tone: 'white', tones: ['white', 'black', 'metal', 'oak'],
+    build: function (g, t) {
+      box(g, 120, 62, 1, 0, 86, -0.8, t);
+      for (var x = -5; x <= 5; x++) {
+        for (var y = 0; y < 5; y++) box(g, 1.2, 1.2, 0.2, x * 11, 92 + y * 12, -0.3, isDark(t) ? 'metal' : 'steel', { noEdge: true, shadow: false });
+      }
+      box(g, 26, 2, 1.4, -38, 110, 0.4, 'oak');
+      box(g, 7, 9, 1.2, -44, 112, 0.4, 'book3');
+      box(g, 9, 6, 1.2, -33, 112, 0.4, 'book2');
+      part(g, new T.TorusGeometry(7, 0.8, 8, 24), 'dark', 42, 122, 0.4, { edge: 60 });
+      rod(g, [30, 134, 0.4], [30, 116, 0.4], 0.5, 'steel');
+      rod(g, [25, 134, 0.4], [25, 119, 0.4], 0.5, 'brass');
+    }
+  });
 
   // ---------- 型号和自定义尺寸 ----------
   // 物品可以挂一个型号（it.p，见 products.js），也可以自己填尺寸（it.sz）；都没有就用素材库的默认尺寸
@@ -593,7 +662,14 @@
         var matZ = Math.min(kz - 3, d / 2 - CAT[matType].d / 2 - 3);
         add(matType, 4, matZ, 0, item('鼠标垫') ? 'black' : (deskTone === 'walnut' ? 'walnut' : 'felt'));
       }
-      add(kbType, 0, kz, 0, inTone);
+      // 模拟赛车：正中间留给方向盘，键盘让到左边，鼠标让到右边
+      var racing = tag('模拟赛车');
+      if (racing) {
+        mouseX = 30;
+        add('wheel', 0, d / 2 - 18, 0);
+        add('pedals', 0, d / 2 - 34, 0);
+      }
+      add(kbType, racing ? -kbW / 2 - 20 : 0, kz, 0, inTone);
       add(mouseType, mouseX, kz, 0, inTone);
     }
     if (item('数位板')) {
@@ -639,6 +715,10 @@
       }
       if (lx != null) add('lamp', lx, -d / 2 + 12, lampSide > 0 ? 180 : 0, s.cat === '复古' ? 'brass' : (allWhite ? 'white' : 'black'));
     }
+    if (tag('灯箱')) {
+      var bxl = place(near, CAT.lightbox.w);
+      if (bxl != null) add('lightbox', bxl, backZ('lightbox'), 0);
+    }
     if (tag('收音机')) {
       var rx = place(far, 26);
       if (rx != null) add('radio', rx, -d / 2 + 10, -far * 10);
@@ -662,6 +742,8 @@
     if (dark || s.cat === '编程') add('pc', far * (w / 2 - (lift ? 34 : 22)), -d / 2 + 26, 0, dark ? 'black' : 'dark');
     if (s.cat === '理线' || item('理线槽')) add('tray', 0, -d / 2 + 10, 0);
     if (tag('收纳') && w >= 120 && !tag('洞洞板')) add('drawers', near * (w / 2 - 26), -d / 2 + 26, 0);
+    if (tag('洞洞板')) add('pegboard', 0, 0, 0);
+    if (item('梯形置物架')) add('ladder', near * (w / 2 + 34), -d / 2 + 20, 0);
     if (w <= 120 && !tag('宿舍')) add('floorPlant', far * (w / 2 + 34), -d / 2 + 22, 0);
     return st;
   }
@@ -745,33 +827,51 @@
     WALL_GAP = 12; // 给悬臂关节留出桌后空间
     onyx.register(CAT, def);
   }
+  // 自己的布局存在 KEY；打开别人分享的布局、而自己又已经有一份时，那份单独存在 SHARED_KEY，两份互不覆盖
   var KEY = 'deskshelf:3d:' + (setup ? setup.slug : 'blank');
+  var SHARED_KEY = KEY + ':shared';
 
   function initialState() {
     return setup ? fromSetup(setup) : blank();
   }
 
+  function readLayout(key) {
+    try {
+      var saved = window.localStorage.getItem(key);
+      return saved ? unpack(JSON.parse(saved)) : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  // 这一页自己的地址。看别人分享的那份时带上 shared=1，刷新后还是那份
+  function pageUrl(isShared) {
+    var query = (setup ? ['slug=' + encodeURIComponent(setup.slug)] : []).concat(isShared ? ['shared=1'] : []).join('&');
+    return window.location.href.split(/[?#]/)[0] + (query ? '?' + query : '');
+  }
+
   var state = null;
   var startNote = '';
+  var own = readLayout(KEY);
+  var shared = false; // 现在摆的是不是别人分享的那份（而且自己另有一份）
   var hashMatch = /(?:^|[#&])s=([A-Za-z0-9_-]+)/.exec(window.location.hash);
   if (hashMatch) {
     try {
       state = unpack(JSON.parse(unb64(hashMatch[1])));
-      if (state) startNote = '打开的是别人分享的布局，改动会存成你自己的一份';
     } catch (err) {
       state = null;
     }
+    if (state) {
+      shared = !!own && JSON.stringify(pack(own)) !== JSON.stringify(pack(state));
+      startNote = shared ? '打开的是别人分享的布局，你自己的那份还在' : '打开的是别人分享的布局，改动会存成你自己的一份';
+    }
+  } else if (own && params.get('shared') === '1') {
+    state = readLayout(SHARED_KEY);
+    shared = !!state;
   }
-  if (!state) {
-    try {
-      var saved = window.localStorage.getItem(KEY);
-      if (saved) {
-        state = unpack(JSON.parse(saved));
-        if (state) startNote = '接着你上次的布局继续摆';
-      }
-    } catch (err) {
-      state = null;
-    }
+  if (!state && own) {
+    state = own;
+    startNote = '接着你上次的布局继续摆';
   }
   if (!state) {
     state = initialState();
@@ -1059,6 +1159,12 @@
       if (dd.on === 'under') {
         on = 'under';
         base = k.h - TOP_T - dimsOf(it).h - 0.5;
+      } else if (dd.wall) {
+        // 挂墙的东西贴着后墙，不能转、不能往前挪
+        it.z = dimsOf(it).d / 2 + 0.2 - deskZc();
+        it.rot = 0;
+        on = 'floor';
+        base = 0;
       } else if (dd.on === 'floor' || !onDeskTop(it.x, it.z)) {
         on = 'floor';
         base = 0;
@@ -1111,6 +1217,7 @@
       for (var j = i + 1; j < list.length; j++) {
         var b = list[j];
         var bd = CAT[b.type];
+        if (!!ad.wall !== !!bd.wall) continue;
         if (bd.level !== 2 || a._on !== b._on || a._on === 'under') continue;
         if (Math.abs(a._y - b._y) > 1) continue;
         if (overlapDepth(a, b) > 1) {
@@ -1369,20 +1476,27 @@
     ray.setFromCamera(ndc, camera);
   }
 
+  var pickY = 0; // 点中的那个位置有多高
   function pick(event) {
     setNdc(event);
-    var hits = ray.intersectObjects(itemsGroup.children, true);
-    for (var i = 0; i < hits.length; i++) {
-      var uid = hits[i].object.userData.uid;
-      if (uid != null) return findItem(uid);
-    }
-    return null;
+    // 桌子也算进去：点在桌板上时，不会选中被它挡住的理线槽和抽屉柜
+    var hit = ray.intersectObjects([itemsGroup, deskGroup], true)[0];
+    if (hit) pickY = hit.point.y;
+    var uid = hit && hit.object.userData.uid;
+    return uid != null ? findItem(uid) : null;
   }
 
   function planeHit(event, y) {
     setNdc(event);
     plane.constant = -y;
     return ray.ray.intersectPlane(plane, hitPoint);
+  }
+
+  // 平移：从 start 出发，沿屏幕的左右和上下方向挪视点（单位厘米）
+  function panFrom(start, dx, dy) {
+    var right = new T.Vector3().setFromMatrixColumn(camera.matrix, 0);
+    var up = new T.Vector3().setFromMatrixColumn(camera.matrix, 1);
+    cam.target.copy(start).addScaledVector(right, -dx).addScaledVector(up, dy);
   }
 
   // 拖到房间外面时拉回来
@@ -1410,14 +1524,16 @@
       orbit = null;
       var a = pointers[ids[0]];
       var b = pointers[ids[1]];
-      pinch = { dist: Math.hypot(a.x - b.x, a.y - b.y), radius: cam.radius };
+      pinch = { dist: Math.hypot(a.x - b.x, a.y - b.y), radius: cam.radius, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, target: cam.target.clone() };
+      canvas.classList.remove('is-dragging');
       return;
     }
     anim = null;
     var it = event.button === 0 ? pick(event) : null;
     if (it) {
       select(it.uid);
-      var y = it._y;
+      // 挂墙的东西离地高，按点中的高度算拖动距离，才跟得上手
+      var y = CAT[it.type].wall ? pickY : it._y;
       if (planeHit(event, y)) {
         dragging = { it: it, off: { x: it.x - (hitPoint.x - state.desk.x), z: it.z - (hitPoint.z - deskZc()) }, y: y, moved: false, sx: event.clientX, sy: event.clientY };
         canvas.classList.add('is-dragging');
@@ -1437,6 +1553,9 @@
       var dist = Math.hypot(a.x - b.x, a.y - b.y);
       if (dist > 0) {
         cam.radius = clamp(pinch.radius * pinch.dist / dist, 80, 2400);
+        // 两根手指一起挪就是平移，画面跟着手指走
+        var perPx = 2 * cam.radius * Math.tan(camera.fov * DEG / 2) / (stage.clientHeight || 1);
+        panFrom(pinch.target, ((a.x + b.x) / 2 - pinch.x) * perPx, ((a.y + b.y) / 2 - pinch.y) * perPx);
         invalidate();
       }
       return;
@@ -1458,11 +1577,7 @@
       var dy = event.clientY - orbit.y;
       if (Math.abs(dx) + Math.abs(dy) > 2) orbit.moved = true;
       if (orbit.pan) {
-        // 平移：沿屏幕的左右和上下方向挪视点
-        var k = cam.radius * 0.0016;
-        var right = new T.Vector3().setFromMatrixColumn(camera.matrix, 0);
-        var up = new T.Vector3().setFromMatrixColumn(camera.matrix, 1);
-        cam.target.copy(orbit.target).addScaledVector(right, -dx * k).addScaledVector(up, dy * k);
+        panFrom(orbit.target, dx * cam.radius * 0.0016, dy * cam.radius * 0.0016);
       } else {
         cam.theta = orbit.theta - dx * 0.0085;
         cam.phi = clamp(orbit.phi - dy * 0.0065, 0.02, 1.5);
@@ -1549,8 +1664,9 @@
   var hi = -1;
   var saveTimer = 0;
 
-  function snapshot() {
-    return JSON.stringify({ desk: state.desk, room: state.room, items: state.items.map(function (it) {
+  function snapshot(st) {
+    st = st || state;
+    return JSON.stringify({ desk: st.desk, room: st.room, items: st.items.map(function (it) {
       return { uid: it.uid, type: it.type, x: it.x, z: it.z, rot: it.rot, tone: it.tone, p: it.p || null, sz: it.sz || null };
     }) });
   }
@@ -1565,6 +1681,8 @@
   }
 
   function commit() {
+    window.clearTimeout(commitTimer);
+    commitTimer = 0;
     var snap = snapshot();
     if (hist[hi] === snap) return;
     hist = hist.slice(0, hi + 1);
@@ -1603,13 +1721,25 @@
   }
 
   function persist() {
+    window.clearTimeout(saveTimer);
+    saveTimer = 0;
     try {
-      window.localStorage.setItem(KEY, JSON.stringify(pack(state)));
-      saveState.textContent = '已自动保存在这台设备的浏览器里';
+      window.localStorage.setItem(shared ? SHARED_KEY : KEY, JSON.stringify(pack(state)));
+      saveState.textContent = shared ? '别人分享的这份单独存着，不影响你自己的布局' : '已自动保存在这台设备的浏览器里';
     } catch (err) {
       saveState.textContent = '这个浏览器存不下来，关掉页面就没了；可以先复制链接留着';
     }
   }
+
+  // 改完马上关页面或切走：把还没来得及存的先存掉
+  function flush() {
+    if (commitTimer) commit();
+    if (saveTimer) persist();
+  }
+  window.addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') flush();
+  });
 
   $('b-undo').addEventListener('click', undo);
   $('b-redo').addEventListener('click', redo);
@@ -1645,6 +1775,8 @@
     }
     if (candidates && dd.on === 'under') {
       candidates = [[0, -k.d / 2 + 10]];
+    } else if (candidates && dd.wall) {
+      candidates = [[0, 0]];
     } else if (candidates && dd.on === 'floor') {
       if (type === 'chair') candidates.push([0, k.d / 2 + 20]);
       if (type === 'rug') candidates.push([0, k.d / 2 + 26]);
@@ -1865,6 +1997,7 @@
   function gapText(it) {
     var dd = dimsOf(it);
     var k = state.desk;
+    if (CAT[it.type].wall) return '挂在后墙上，只能左右挪';
     if (it._on === 'floor') {
       var toWall = Math.round(deskZc() + it.z - dd.d / 2);
       return '在地上 · 离后墙 ' + Math.max(0, toWall) + ' cm';
@@ -1880,7 +2013,11 @@
   function paintInspector() {
     var it = selected != null ? findItem(selected) : null;
     insp.hidden = !it;
+    // 窄屏上设置栏在场景下面，选中后在场景里放一条常用操作，不用往下翻
+    $('qbar').hidden = !it;
+    stage.classList.toggle('has-sel', !!it);
     if (!it) return;
+    $('q-name').textContent = nameOf(it);
     var dd = CAT[it.type];
     var dm = dimsOf(it);
     var prod = it.p && PROD[it.p];
@@ -1982,6 +2119,13 @@
   $('rot-cw').addEventListener('click', function () { rotateSel(-15); });
   $('insp-dup').addEventListener('click', function () { duplicate(selected); });
   $('insp-del').addEventListener('click', function () { removeItem(selected); });
+  $('q-ccw').addEventListener('click', function () { rotateSel(15); });
+  $('q-cw').addEventListener('click', function () { rotateSel(-15); });
+  $('q-dup').addEventListener('click', function () { duplicate(selected); });
+  $('q-del').addEventListener('click', function () { removeItem(selected); });
+  $('q-more').addEventListener('click', function () {
+    insp.scrollIntoView({ block: 'start', behavior: D.motionOK() ? 'smooth' : 'auto' });
+  });
   $('insp-close').addEventListener('click', function () { select(null); });
 
   $('insp-model').addEventListener('change', function () {
@@ -2151,7 +2295,7 @@
       b.innerHTML = '<span class="brow__icon" aria-hidden="true">' + iconFor(it.type) + '</span>';
       var text = D.el('span', 'brow__text');
       text.appendChild(D.el('span', 'brow__name', name));
-      var where = it._on === 'floor' ? '地上' : (it._on === 'under' ? '桌下' : (it._stack ? '垫在' + nameOf(it._stack) + ' 上' : '桌面'));
+      var where = CAT[it.type].wall ? '墙上' : it._on === 'floor' ? '地上' : (it._on === 'under' ? '桌下' : (it._stack ? '垫在' + nameOf(it._stack) + ' 上' : '桌面'));
       text.appendChild(D.el('span', 'brow__meta', it._warn.length ? it._warn.join('；') : where + ' · ' + dims(dimsOf(it))));
       b.appendChild(text);
       b.addEventListener('click', function () { select(it.uid === selected ? null : it.uid); });
@@ -2193,7 +2337,7 @@
       commit();
       paintAll();
       goView('iso');
-      D.toast('已恢复成博主的布局，可以撤销');
+      D.toast('已恢复成最初的布局，可以撤销');
     });
   }
 
@@ -2205,8 +2349,7 @@
 
   // ---------- 分享和导出 ----------
   function shareUrl() {
-    var base = window.location.href.split('#')[0];
-    return base + '#s=' + b64(JSON.stringify(pack(state)));
+    return pageUrl(false) + '#s=' + b64(JSON.stringify(pack(state)));
   }
 
   function copyText(text) {
@@ -2318,13 +2461,44 @@
   hi = 0;
   paintUndo();
   resize();
-  saveState.textContent = startNote ? '已自动保存在这台设备的浏览器里' : '改动会自动保存在这台设备的浏览器里';
+  saveState.textContent = shared ? '别人分享的这份单独存着，不影响你自己的布局' : startNote ? '已自动保存在这台设备的浏览器里' : '改动会自动保存在这台设备的浏览器里';
   if (startNote) window.setTimeout(function () { D.toast(startNote); }, 400);
   // 分享链接打开后，把地址里的长串去掉，免得之后刷新又被它覆盖
-  if (hashMatch && window.history.replaceState) {
-    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  function cleanUrl() {
+    try {
+      window.history.replaceState(null, '', pageUrl(shared));
+    } catch (err) {
+      // 个别环境不允许改地址栏，不影响摆放
+    }
+  }
+  if (hashMatch) {
+    cleanUrl();
     persist();
   }
+  // 页面开着的时候又把一条分享链接粘进地址栏：只有 # 后面变了，浏览器不会自己重新打开
+  window.addEventListener('hashchange', function () {
+    if (/(?:^|[#&])s=/.test(window.location.hash)) window.location.reload();
+  });
+
+  // 看的是别人分享的那份：告诉用户自己的还在，可以回去，也可以换成这份
+  $('b-shared').hidden = !shared;
+  $('b-mine').href = pageUrl(false);
+  $('b-take').addEventListener('click', function () {
+    // 把自己原来那份垫在历史记录下面，点一次撤销就能换回来
+    hist = [snapshot(own), snapshot()];
+    hi = 1;
+    shared = false;
+    try {
+      window.localStorage.removeItem(SHARED_KEY);
+    } catch (err) {
+      // 存不了的浏览器本来也没有这一份
+    }
+    persist();
+    cleanUrl();
+    paintUndo();
+    $('b-shared').hidden = true;
+    D.toast('换成这份了，点撤销能换回你原来的');
+  });
 
   if (onyx) {
     stage.dataset.model = 'loading';
