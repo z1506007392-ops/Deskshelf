@@ -40,7 +40,7 @@
   $('creator-name').textContent = setup.by;
   // 博主那一栏的说明：示例要写明是示例，收录了真实照片的才写「经授权收录」
   document.querySelector('.creator__note').textContent = setup.sample
-    ? '示例桌搭 · 昵称、清单和价格都是示例'
+    ? (setup.demoRender ? '示例桌搭 · 图片是 3D 渲染，不是实拍；昵称、清单和价格都是示例' : '示例桌搭 · 昵称、清单和价格都是示例')
     : '经授权收录' + (/^https:\/\/([\w-]+\.)*(xiaohongshu\.com|xhslink\.com)\//.test(setup.post) ? ' · 来自小红书' : '');
   if (setup.rendered) {
     document.querySelector('.creator__note').textContent = 'Blender 建模与渲染 · 尺寸为估算值';
@@ -111,7 +111,7 @@
     var img = document.createElement('img');
     img.className = 'shot__photo shot__photo--fit';
     img.src = photo.src;
-    img.alt = setup.title;
+    img.alt = setup.title + (setup.demoRender ? '（3D 渲染示例，不是实拍）' : '');
     if (photo.w && photo.h) {
       img.width = photo.w;
       img.height = photo.h;

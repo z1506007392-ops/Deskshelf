@@ -66,7 +66,7 @@ for (const it of Deskshelf.SETUPS) {
     : render(sketch(it, W, h));
   await save(it.slug, [
     { input: art, left: 0, top: 0 },
-    { input: band(it.title, `${it.sample ? '示例 · ' : ''}${it.items.length} 件同款 · deskshelf`), left: 0, top: h }
+    { input: band(it.title, `${it.demoRender ? '3D 渲染示例 · ' : it.sample ? '示例 · ' : ''}${it.items.length} 件同款 · deskshelf`), left: 0, top: h }
   ]);
 }
 

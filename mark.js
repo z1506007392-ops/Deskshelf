@@ -517,6 +517,8 @@
 
     var lines = [];
     lines.push('  ' + q(setup.slug) + ': {');
+    // 还留着原来的渲染图时，「3D 渲染示例」的标记也要带上；全换成真实照片就不带了
+    if ((PHOTOS[setup.slug] || {}).render && photos.some(function (p) { return p.repo; })) lines.push('    render: true,');
     lines.push('    photos: [');
     photos.forEach(function (p, i) {
       var size = outSize(p);

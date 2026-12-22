@@ -221,10 +221,12 @@
     var photos = real && real.photos && real.photos.length ? real.photos.map(function (photo) {
       return Object.assign({}, photo, { src: /^(https?:|data:|\/)/.test(photo.src) ? photo.src : local(photo.src) });
     }) : null;
+    var demoRender = !!(photos && real.render); // 图是 3D 渲染的示例，不是实拍
     return {
       slug: r[0],
       rendered: r[0] === 'onyx',
-      sample: !photos, // 没有照片的都是示例：昵称、清单、参考价是编出来看效果的，页面上要标明
+      sample: !photos || demoRender, // 没有真实照片的都是示例：昵称、清单、参考价是编出来看效果的，页面上要标明
+      demoRender: demoRender,
       title: r[1],
       cat: r[2],
       ratio: photos ? String(photoRatio(photos[0])) : r[3],
@@ -430,7 +432,7 @@
     shot.classList.toggle('shot--dark', it.dark && !photo);
     shot.classList.toggle('shot--photo', !!photo);
     if (photo) {
-      shot.appendChild(photoArt(photo, it.title));
+      shot.appendChild(photoArt(photo, it.title + (it.demoRender ? '（3D 渲染示例，不是实拍）' : '')));
     } else if (art) {
       var holder = el('span', 'shot__art');
       holder.innerHTML = art;
@@ -472,7 +474,7 @@
       tag.innerHTML = CUBE_ICON + '<span><span class="tag-3d__more">可 </span>3D<span class="tag-3d__more"> 复刻</span></span>';
       shot.appendChild(tag);
     }
-    shot.appendChild(el('span', 'shot__label', it.rendered ? 'Blender 渲染' : (it.sample ? '示例 · ' : '') + it.items.length + ' 件同款'));
+    shot.appendChild(el('span', 'shot__label', it.rendered ? 'Blender 渲染' : (it.demoRender ? '3D 渲染示例 · ' : it.sample ? '示例 · ' : '') + it.items.length + ' 件同款'));
 
     // 图下面一行：标题和博主；标题和图是同一个链接，键盘只停一次
     var meta = el('div', 'card__meta');
