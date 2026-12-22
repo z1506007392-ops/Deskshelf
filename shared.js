@@ -3,6 +3,15 @@
 (function () {
   'use strict';
 
+  // 每张桌搭有自己的一页 setups/<slug>.html（由 tools/build-pages.mjs 生成），在下一层文件夹里，
+  // 所以站内的相对地址都用 local() 拼。DESKSHELF_PAGE 由那些页面自己写明；其他页面没有它，就是根目录
+  var PAGE = window.DESKSHELF_PAGE || {};
+  var HAS_PAGE = window.DESKSHELF_PAGES || [];
+
+  function local(path) {
+    return (PAGE.root || '') + path;
+  }
+
   var CATS = ['全部', '极简', '电竞', '编程', '设计师', '小户型', '理线', '复古'];
   var LIGHT = ['#EFEAE2', '#E6ECE8', '#E9E6F0', '#F1E7E1', '#E3EAF1', '#EDEDEB', '#F2EEDC'];
   var DARK = ['#17181C', '#1E1B26', '#101418'];
@@ -209,7 +218,9 @@
     var sample = OVERRIDES[r[0]] || CAT_SAMPLE[r[2]];
     // photos.js 里写了照片的桌搭用照片，卡片比例跟着第一张照片走
     var real = PHOTOS[r[0]];
-    var photos = real && real.photos && real.photos.length ? real.photos : null;
+    var photos = real && real.photos && real.photos.length ? real.photos.map(function (photo) {
+      return Object.assign({}, photo, { src: /^(https?:|data:|\/)/.test(photo.src) ? photo.src : local(photo.src) });
+    }) : null;
     return {
       slug: r[0],
       rendered: r[0] === 'onyx',
@@ -276,13 +287,15 @@
   }
 
   function detailUrl(it) {
-    return 'detail.html?slug=' + encodeURIComponent(it.slug);
+    return local(HAS_PAGE.indexOf(it.slug) >= 0
+      ? 'setups/' + it.slug + '.html'
+      : 'detail.html?slug=' + encodeURIComponent(it.slug));
   }
 
   // 首页链接：标签正好是分类名时用 cat，否则用关键词搜索
   function tagUrl(tag) {
     var key = CATS.indexOf(tag) > 0 ? 'cat' : 'q';
-    return 'index.html?' + key + '=' + encodeURIComponent(tag);
+    return local('index.html?') + key + '=' + encodeURIComponent(tag);
   }
 
   // ---------- 参考价 ----------
@@ -558,7 +571,7 @@
     var login = document.querySelector('.site-header__login');
     if (!login) return;
     savedLink = el('a', 'site-header__saved');
-    savedLink.href = 'index.html?saved=1';
+    savedLink.href = local('index.html?saved=1');
     savedLink.innerHTML = BOOKMARK_ICON;
     savedLink.appendChild(el('span', '', '收藏'));
     savedLink.appendChild(el('span', 'site-header__count'));
@@ -618,7 +631,9 @@
   // 其余内容整体淡入淡出，不会满屏乱飞。
   function slugOf(url) {
     try {
-      return new URL(url, window.location.href).searchParams.get('slug');
+      var at = new URL(url, window.location.href);
+      var page = /\/setups\/([^/]+)\.html$/.exec(at.pathname);
+      return page ? page[1] : at.searchParams.get('slug');
     } catch (err) {
       return null;
     }
@@ -662,6 +677,8 @@
     ARROW_ICON: ARROW_ICON,
     EXTERNAL_ICON: EXTERNAL_ICON,
     el: el,
+    local: local,
+    pageSlug: PAGE.slug || '',
     find: find,
     detailUrl: detailUrl,
     tagUrl: tagUrl,

@@ -1,0 +1,221 @@
+<!doctype html>
+<!-- 由 tools/build-pages.mjs 按 detail.html 生成，不要手改；要改就改 detail.html 再重新生成 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>设计师的单屏工作台 · deskshelf</title>
+<meta name="description" content="示例桌搭。一块 5K 广色域屏放正中，左手边留给数位板，右手边是校色仪和样张。台灯选高显色的，晚上看颜色也不跑偏。同款清单 7 件：180 cm 大桌面工作台、27 英寸 5K 广色域显示器、校色仪、中号数位板等。">
+<!-- 预览信息由 tools/build-pages.mjs 生成，不要手改 -->
+<link rel="canonical" href="https://z1506007392-ops.github.io/Deskshelf/setups/studio-display-designer.html">
+<meta property="og:site_name" content="deskshelf">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="设计师的单屏工作台 · deskshelf">
+<meta property="og:description" content="示例桌搭。一块 5K 广色域屏放正中，左手边留给数位板，右手边是校色仪和样张。台灯选高显色的，晚上看颜色也不跑偏。同款清单 7 件：180 cm 大桌面工作台、27 英寸 5K 广色域显示器、校色仪、中号数位板等。">
+<meta property="og:url" content="https://z1506007392-ops.github.io/Deskshelf/setups/studio-display-designer.html">
+<meta property="og:image" content="https://z1506007392-ops.github.io/Deskshelf/og/studio-display-designer.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<!-- /预览信息 -->
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../styles.css?v=g1">
+<!-- 等内容渲染完再出第一帧，页面之间的转场才对得上 -->
+<link rel="expect" href="#ready" blocking="render">
+</head>
+<body class="has-dock">
+<a class="skip" href="#main">跳到正文</a>
+<div class="wrap">
+
+<header class="site-header">
+  <a class="brand" href="../index.html" translate="no">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="17" height="17" rx="4"></rect><path d="M2.5 13h17"></path><path d="M7 13V8.5h5V13"></path></svg>
+    deskshelf
+  </a>
+  <nav class="nav nav--main" aria-label="主导航">
+    <a href="../index.html" aria-current="page">桌搭</a>
+    <a href="../goods.html">好物<span class="badge-new">New</span></a>
+    <a href="../build.html">3D 摆一摆<span class="badge-new">New</span></a>
+  </nav>
+  <nav class="nav nav--aux" aria-label="辅助导航">
+    <a href="../submit.html">投稿</a>
+    <a href="../about.html">关于</a>
+    <a href="../sponsor.html">赞助</a>
+  </nav>
+  <button type="button" class="btn btn--dark btn--sm site-header__login" data-login>登录</button>
+</header>
+
+<nav class="crumbs" aria-label="面包屑">
+  <a class="crumbs__back" href="../index.html"><svg class="arrow arrow--back" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.5 7h-9M6 3.5L2.5 7 6 10.5"></path></svg>/setups</a>
+  <span aria-hidden="true">/</span>
+  <span id="crumb-slug"></span>
+</nav>
+
+<main id="main" tabindex="-1">
+
+<div class="empty" id="missing" hidden>
+  <p class="path" id="missing-path"></p>
+  <p class="empty__title">没有找到这张桌搭，可能已经下架或者链接写错了。</p>
+  <a class="link-underline" href="../index.html">回到全部桌搭</a>
+</div>
+
+<div id="content">
+
+<section class="detail">
+  <div class="gallery">
+    <div class="shot gallery__main" id="main-shot">
+      <span class="shot__art" id="main-art"></span>
+      <div class="spots" id="spots"></div>
+      <!-- 宽屏上点编号弹出的单品小卡，位置由 detail.js 按编号算 -->
+      <div class="spot-card" id="spot-card" role="dialog" aria-labelledby="spot-card-name" hidden></div>
+      <button type="button" class="spots-toggle" id="spots-toggle">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="7" cy="7" r="5.5"></circle><circle cx="7" cy="7" r="1.6" fill="currentColor" stroke="none"></circle></svg>
+        <span id="spots-toggle-label">隐藏标注</span>
+      </button>
+      <span class="tag-3d" id="main-3d">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 1l4.5 2.5v5L6 11 1.5 8.5v-5z"></path><path d="M1.5 3.5L6 6l4.5-2.5M6 6v5"></path></svg>
+        可 3D 复刻
+      </span>
+      <span class="shot__label" id="main-shot-label"></span>
+    </div>
+    <div class="thumbs" id="thumbs" role="group" aria-label="图片"></div>
+  </div>
+
+  <div class="info">
+    <div class="info__head">
+      <p class="path" id="setup-path"></p>
+      <h1 id="setup-title">设计师的单屏工作台</h1>
+      <p class="prose" id="setup-desc">一块 5K 广色域屏放正中，左手边留给数位板，右手边是校色仪和样张。台灯选高显色的，晚上看颜色也不跑偏。</p>
+    </div>
+
+    <div class="creator">
+      <div class="creator__who">
+        <span class="avatar avatar--lg" id="creator-avatar" aria-hidden="true"></span>
+        <div>
+          <p class="creator__name" id="creator-name"></p>
+          <p class="creator__note"></p>
+        </div>
+      </div>
+      <a class="link-underline" id="post-link" href="#">查看原帖
+        <svg class="arrow arrow--out" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"></path></svg>
+      </a>
+    </div>
+
+    <div class="chips" id="setup-tags"></div>
+
+    <div class="actions">
+      <a class="btn btn--accent btn--lg btn--strong" id="to-replica" href="../build.html">
+        <svg width="16" height="16" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" aria-hidden="true"><path d="M6 1l4.5 2.5v5L6 11 1.5 8.5v-5z"></path><path d="M1.5 3.5L6 6l4.5-2.5M6 6v5"></path></svg>
+        在 3D 里摆一遍
+      </a>
+      <button type="button" class="btn btn--lg btn-save" id="save" aria-pressed="false">
+        <svg width="14" height="16" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2 1.5h10v13L7 11l-5 3.5z"></path></svg>
+        <span id="save-label">收藏</span>
+      </button>
+      <button type="button" class="btn btn--lg btn-share" id="share" aria-label="分享这张桌搭" title="分享">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10V1.75M4.75 4.75L8 1.5l3.25 3.25"></path><path d="M5.5 7H3.75v7.25h8.5V7H10.5"></path></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="section items-section" id="list" aria-labelledby="items-title">
+  <div class="items-section__intro">
+    <h2 id="items-title">同款清单<span class="count" id="items-count"></span></h2>
+    <p>这张桌面上出现的东西，按类别分好组。点图上的编号能单独看一件，点「淘宝」「京东」去搜同款。</p>
+    <p class="items-total" id="items-total"></p>
+  </div>
+  <div class="items" id="items"></div>
+  <noscript><ul><li>180 cm 大桌面工作台</li><li>27 英寸 5K 广色域显示器</li><li>校色仪</li><li>中号数位板</li><li>高显色台灯</li><li>显示器遮光罩</li><li>样张收纳架</li></ul></noscript>
+</section>
+
+<section class="section replica" id="replica" aria-labelledby="replica-title">
+  <div class="replica__text">
+    <h2 id="replica-title">把这张桌面搬进 3D，再换成你家的尺寸。</h2>
+    <p class="prose" id="replica-desc"></p>
+    <a class="btn btn--accent btn--lg btn--strong" id="open-3d" href="../build.html">打开 3D 小工具<svg class="arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7h9M8 3.5L11.5 7 8 10.5"></path></svg></a>
+  </div>
+  <div class="replica__art">
+    <svg id="replica-svg" viewBox="0 0 520 370" fill="none" stroke="#111111" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" role="img" aria-label="等距视角的桌面线稿示意">
+      <path d="M133.6 145V229M338 263V347M421.1 215V299"></path>
+      <path d="M118 136L339.7 264V272L118 144Z" fill="#FFFFFF"></path>
+      <path d="M339.7 264L436.7 208V216L339.7 272Z" fill="#FFFFFF"></path>
+      <path d="M215 80L436.7 208L339.7 264L118 136Z" fill="#FFFFFF"></path>
+      <path d="M230.6 141L343.2 206L303.3 229L190.8 164Z" fill="#EFEFEC"></path>
+      <path class="hl" d="M246.2 160L298.1 190L279.1 201L227.1 171Z" fill="#FFFFFF"></path>
+      <path d="M305.1 198L315.5 204L301.6 212L291.2 206Z" fill="#FFFFFF"></path>
+      <path d="M296.4 145L324.1 161L313.7 167L286 151Z" fill="#FFFFFF"></path>
+      <path d="M305.1 156V134"></path>
+      <path d="M261.8 109L348.4 159V99L261.8 49Z" fill="#FFFFFF"></path>
+      <ellipse cx="215" cy="102" rx="10" ry="5" fill="#FFFFFF"></ellipse>
+      <path d="M215 102V42L241 51"></path>
+      <path d="M239 50L256 60" stroke-width="5"></path>
+      <path d="M375.7 190V208A9 4.5 0 0 0 393.7 208V190" fill="#FFFFFF"></path>
+      <ellipse cx="384.7" cy="190" rx="9" ry="4.5" fill="#FFFFFF"></ellipse>
+      <text x="214" y="234" transform="rotate(30 214 234)" text-anchor="middle" id="replica-w"></text>
+      <text x="382" y="266" transform="rotate(-30 382 266)" text-anchor="middle" id="replica-d"></text>
+    </svg>
+  </div>
+</section>
+
+<section class="section more-by" id="more-by" aria-labelledby="more-by-title">
+  <div class="similar__head">
+    <h2 id="more-by-title"></h2>
+    <a id="more-by-link" href="../index.html"></a>
+  </div>
+  <div class="similar__grid" id="more-by-grid"></div>
+</section>
+
+<section class="section similar" aria-labelledby="similar-title">
+  <div class="similar__head">
+    <h2 id="similar-title">相似桌搭</h2>
+    <a id="similar-link" href="../index.html"></a>
+  </div>
+  <div class="similar__grid" id="similar"></div>
+</section>
+
+<!-- 手机上点编号时从底部弹出的单品卡，内容和宽屏小卡一样 -->
+<dialog class="sheet" id="spot-sheet" aria-labelledby="spot-sheet-name">
+  <span class="sheet__grip" aria-hidden="true"></span>
+  <div class="sheet__body" id="spot-sheet-body"></div>
+</dialog>
+
+<!-- 手机上固定在底部的两个入口，滚到哪里都能点 -->
+<nav class="dock" aria-label="快捷入口">
+  <a class="btn btn--lg dock__btn" href="#list">同款清单<span class="dock__count" id="dock-count"></span></a>
+  <a class="btn btn--accent btn--lg btn--strong dock__btn" id="dock-3d" href="../build.html">
+    <svg width="16" height="16" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" aria-hidden="true"><path d="M6 1l4.5 2.5v5L6 11 1.5 8.5v-5z"></path><path d="M1.5 3.5L6 6l4.5-2.5M6 6v5"></path></svg>
+    3D 复刻
+  </a>
+</nav>
+
+</div>
+
+</main>
+
+<footer class="site-footer">
+  <p class="site-footer__lead">deskshelf 收录桌搭，每一张都配好同款清单，还能在 3D 里摆一遍。</p>
+  <div class="site-footer__row">
+    <p>© 2026 deskshelf · 现在的桌搭多为示例；真实投稿经博主授权后收录，版权归原作者</p>
+    <nav class="nav" aria-label="页脚">
+      <a href="../submit.html">投稿说明</a>
+      <a href="../about.html">关于</a>
+      <a href="../sponsor.html">赞助</a>
+      <a href="../copyright.html">版权与下架</a>
+      <a href="../privacy.html">隐私政策</a>
+    </nav>
+  </div>
+</footer>
+
+</div>
+<script>window.DESKSHELF_PAGE = { root: '../', slug: 'studio-display-designer' };</script>
+<script src="../sketch.js"></script>
+<script src="../photos.js?v=onyx1"></script>
+<script src="../pages.js?v=s1"></script>
+<script src="../shared.js?v=s1"></script>
+<script src="../detail.js?v=s1"></script>
+<span id="ready" hidden></span>
+</body>
+</html>
