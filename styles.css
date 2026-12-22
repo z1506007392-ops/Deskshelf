@@ -173,6 +173,25 @@ main:focus {
   padding: 14px 0;
 }
 
+/* 顶部的「收藏」入口，后面跟着张数 */
+.site-header__saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.site-header__count {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.site-header__count:empty {
+  display: none;
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -380,6 +399,7 @@ main:focus {
 }
 
 .chips--scroll {
+  flex: none;
   flex-wrap: nowrap;
   min-width: 0;
 }
@@ -722,6 +742,10 @@ a.shot:active {
   position: absolute;
   left: 14px;
   bottom: 12px;
+  max-width: calc(100% - 28px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: var(--mono);
   font-size: 11px;
   color: var(--muted);
@@ -954,7 +978,39 @@ a.shot:active {
 }
 
 .goods-bar {
-  padding: 24px 0 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 24px 0 0;
+}
+
+.goods-bar .chips {
+  flex: 1 1 auto;
+}
+
+.goods-search {
+  flex: 0 1 260px;
+}
+
+.goods-count {
+  padding: 14px 0 12px;
+}
+
+.goods__chip[aria-pressed='true'] {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.goods__n {
+  margin-left: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.goods .goods__item[hidden] {
+  display: none;
 }
 
 /* 好物页沿用清单的行样式，但它是一个普通列表：去掉列表缩进和分组之间的间距 */
@@ -988,7 +1044,8 @@ a.shot:active {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .goods__setup:hover {
+  .goods__setup:hover,
+  .goods__chip:not([aria-pressed='true']):hover {
     background: var(--chip-hover);
     color: var(--ink);
   }
@@ -1288,10 +1345,16 @@ a.shot:active {
   color: var(--body);
 }
 
+/* 淘宝、京东并排，「在清单里看」单独一行 */
 .pick__actions {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin-top: 14px;
+}
+
+.pick__jump {
+  grid-column: 1 / -1;
 }
 
 .pick__actions .btn {
@@ -1650,7 +1713,13 @@ a.shot:active {
   color: var(--muted);
 }
 
-/* 「去看看」：一列六个，用不带框的文字链接，让物品名本身成为这一行的重点 */
+/* 去淘宝、京东搜同款：用不带框的文字链接，让物品名本身成为这一行的重点 */
+.item__shops {
+  flex: none;
+  display: flex;
+  gap: 4px;
+}
+
 .item__go {
   flex: none;
   display: inline-flex;
@@ -2095,6 +2164,11 @@ a.shot:active {
   .chips--scroll::-webkit-scrollbar {
     display: none;
   }
+
+  .goods-bar .chips,
+  .goods-search {
+    flex: 1 1 100%;
+  }
 }
 
 /* 手机：第一行品牌和登录，第二行三个主栏目；投稿、关于、赞助收进页脚 */
@@ -2114,9 +2188,6 @@ a.shot:active {
     display: none;
   }
 
-  .site-header__login {
-    margin-left: auto;
-  }
 
   .hero {
     padding-top: 18px;
@@ -2168,6 +2239,32 @@ a.shot:active {
 
   .item {
     padding: 12px 0;
+  }
+
+  /* 手机上一行放不下，两个购买链接放到名字下面，和名字左对齐 */
+  .item__shops {
+    width: 100%;
+    margin: -10px 0 -6px;
+    padding-left: 108px;
+  }
+
+  .goods .item__shops {
+    margin-top: -4px;
+    padding-left: 72px;
+  }
+
+  .item__shops .item__go {
+    min-width: 64px;
+    padding: 0 12px 0 0;
+  }
+
+  .site-header__saved,
+  .site-header__login {
+    margin-left: auto;
+  }
+
+  .site-header__saved + .site-header__login {
+    margin-left: 0;
   }
 
   .similar__grid {
