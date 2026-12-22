@@ -1082,6 +1082,13 @@ input[type='range'] {
   display: none;
 }
 
+/* 素材库收起后只剩两栏，不改列数的话提示会被挤进最窄的那一列 */
+@media (min-width: 981px) {
+  .no-3d .bbody {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+
 /* ---------- 减少动态效果 ---------- */
 
 @media (prefers-reduced-motion: reduce) {
