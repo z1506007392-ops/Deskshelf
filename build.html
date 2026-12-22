@@ -80,7 +80,7 @@
   </div>
 
   <!-- 打开别人分享的布局、而自己也摆过这张时才出现 -->
-  <div class="bshared" id="b-shared" role="note" hidden>
+  <div class="bshared" id="b-shared" role="note">
     <p>这是别人分享的布局，单独存着，没有动你自己的那份。</p>
     <div class="bshared__actions">
       <a class="btn btn--sm" id="b-mine" href="build.html">回到我的布局</a>
@@ -106,7 +106,7 @@
     </aside>
 
     <!-- 3D 场景 -->
-    <section class="stage" id="stage" aria-label="3D 场景">
+    <section class="stage has-sel" id="stage" aria-label="3D 场景">
       <canvas id="b-canvas" role="img" aria-label="桌面布局的 3D 场景"></canvas>
       <div class="stage__labels" id="labels" aria-hidden="true"></div>
       <div class="stage__views" role="group" aria-label="视角">
@@ -128,8 +128,8 @@
       </div>
       <p class="stage__hint" id="hint"><span class="hint--fine">拖物品移动 · 拖空白处转视角 · 滚轮缩放 · 右键拖动平移</span><span class="hint--touch">单指拖物品或转视角 · 双指缩放和平移</span></p>
       <!-- 窄屏上选中物品后的常用操作，完整设置在下面的设置栏 -->
-      <div class="qbar" id="qbar" role="group" aria-label="选中的物品" hidden>
-        <span class="qbar__name" id="q-name"></span>
+      <div class="qbar" id="qbar" role="group" aria-label="选中的物品">
+        <span class="qbar__name" id="q-name">27 英寸显示器</span>
         <button type="button" class="ibtn" id="q-ccw" aria-label="向左转 15 度"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3.5v3.5h3.5"></path><path d="M3.4 7A5 5 0 1 1 5 11.6"></path></svg></button>
         <button type="button" class="ibtn" id="q-cw" aria-label="向右转 15 度"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3.5v3.5H9.5"></path><path d="M12.6 7A5 5 0 1 0 11 11.6"></path></svg></button>
         <button type="button" class="ibtn" id="q-dup" aria-label="复制一件"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect><path d="M10.5 3.5v-1h-8v8h1"></path></svg></button>
@@ -298,13 +298,5 @@
 </main>
 
 </div>
-<script src="vendor/three.min.js"></script>
-<script src="sketch.js"></script>
-<script src="photos.js?v=onyx1"></script>
-<script src="pages.js?v=s1"></script>
-<script src="shared.js?v=s1"></script>
-<script src="products.js"></script>
-<script src="onyx.js"></script>
-<script src="build.js?v=b1"></script>
 </body>
 </html>
