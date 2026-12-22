@@ -7,7 +7,7 @@
 <meta name="description" content="deskshelf 桌搭详情：同款清单、3D 复刻预览和相似桌搭。">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=g1">
 <!-- 等内容渲染完再出第一帧，页面之间的转场才对得上 -->
 <link rel="expect" href="#ready" blocking="render">
 </head>
@@ -81,10 +81,10 @@
         <span class="avatar avatar--lg" id="creator-avatar" aria-hidden="true"></span>
         <div>
           <p class="creator__name" id="creator-name"></p>
-          <p class="creator__note">经授权收录 · 来自小红书</p>
+          <p class="creator__note"></p>
         </div>
       </div>
-      <a class="link-underline" id="post-link" href="#" data-soon="这是示例桌搭，还没有原帖链接。收录真实投稿后，这里会跳到博主的原帖。">查看原帖
+      <a class="link-underline" id="post-link" href="#">查看原帖
         <svg class="arrow arrow--out" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"></path></svg>
       </a>
     </div>
@@ -110,7 +110,7 @@
 <section class="section items-section" id="list" aria-labelledby="items-title">
   <div class="items-section__intro">
     <h2 id="items-title">同款清单<span class="count" id="items-count"></span></h2>
-    <p>这张桌面上出现的东西，按类别分好组。点图上的编号能单独看一件，点「去看看」跳到购买页。</p>
+    <p>这张桌面上出现的东西，按类别分好组。点图上的编号能单独看一件，点「淘宝」「京东」去搜同款。</p>
     <p class="items-total" id="items-total"></p>
   </div>
   <div class="items" id="items"></div>
@@ -181,9 +181,9 @@
 </main>
 
 <footer class="site-footer">
-  <p class="site-footer__lead">deskshelf 收录真实的桌搭，每一张都配好同款清单，还能在 3D 里摆一遍。</p>
+  <p class="site-footer__lead">deskshelf 收录桌搭，每一张都配好同款清单，还能在 3D 里摆一遍。</p>
   <div class="site-footer__row">
-    <p>© 2026 deskshelf · 图片版权归原作者，均已获授权或链接至原帖</p>
+    <p>© 2026 deskshelf · 现在的桌搭多为示例；真实投稿经博主授权后收录，版权归原作者</p>
     <nav class="nav" aria-label="页脚">
       <a href="submit.html">投稿说明</a>
       <a href="about.html">关于</a>
@@ -197,8 +197,8 @@
 </div>
 <script src="sketch.js"></script>
 <script src="photos.js?v=onyx1"></script>
-<script src="shared.js?v=onyx1"></script>
-<script src="detail.js?v=onyx1"></script>
+<script src="shared.js?v=g1"></script>
+<script src="detail.js?v=g1"></script>
 <span id="ready" hidden></span>
 </body>
 </html>

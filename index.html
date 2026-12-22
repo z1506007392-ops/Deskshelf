@@ -7,7 +7,7 @@
 <meta name="description" content="deskshelf 收录博主授权的真实桌搭照片，每张桌搭附同款清单，还能用 3D 小工具把桌面布局复刻出来。">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=g1">
 <!-- 等卡片渲染完再出第一帧，页面之间的转场才对得上 -->
 <link rel="expect" href="#ready" blocking="render">
 </head>
@@ -45,7 +45,7 @@
     <div class="search">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"></circle><path d="M10.5 10.5L14 14"></path></svg>
       <label class="sr-only" for="search">搜索桌搭</label>
-      <input type="search" id="search" name="q" placeholder="搜索桌搭、博主、标签…" autocomplete="off" enterkeyhint="search" spellcheck="false">
+      <input type="search" id="search" name="q" placeholder="搜桌搭、物品、博主…" autocomplete="off" enterkeyhint="search" spellcheck="false">
       <kbd class="search__kbd" id="search-kbd" aria-hidden="true">/</kbd>
       <button type="button" class="search__clear" id="search-clear" aria-label="清除搜索" hidden>
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"></path></svg>
@@ -84,9 +84,9 @@
 </main>
 
 <footer class="site-footer">
-  <p class="site-footer__lead">deskshelf 收录真实的桌搭，每一张都配好同款清单，还能在 3D 里摆一遍。</p>
+  <p class="site-footer__lead">deskshelf 收录桌搭，每一张都配好同款清单，还能在 3D 里摆一遍。</p>
   <div class="site-footer__row">
-    <p>© 2026 deskshelf · 图片版权归原作者，均已获授权或链接至原帖</p>
+    <p>© 2026 deskshelf · 现在的桌搭多为示例；真实投稿经博主授权后收录，版权归原作者</p>
     <nav class="nav" aria-label="页脚">
       <a href="submit.html">投稿说明</a>
       <a href="about.html">关于</a>
@@ -100,8 +100,8 @@
 </div>
 <script src="sketch.js"></script>
 <script src="photos.js?v=onyx1"></script>
-<script src="shared.js?v=onyx1"></script>
-<script src="app.js?v=onyx1"></script>
+<script src="shared.js?v=g1"></script>
+<script src="app.js?v=g1"></script>
 <span id="ready" hidden></span>
 </body>
 </html>
