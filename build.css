@@ -93,6 +93,31 @@
   color: var(--warn);
 }
 
+/* ---------- 正在看别人分享的布局 ---------- */
+
+.bshared {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 16px;
+  padding: 10px 12px 10px 18px;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  font-size: 14px;
+}
+
+.bshared[hidden] {
+  display: none;
+}
+
+.bshared__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 /* ---------- 三栏：素材库 | 场景 | 设置和清单 ---------- */
 
 .bbody {
@@ -365,6 +390,11 @@
   font-family: var(--mono);
   font-size: 11px;
   pointer-events: none;
+}
+
+/* 只在窄屏出现：宽屏的设置栏就在旁边 */
+.qbar {
+  display: none;
 }
 
 .hint--touch {
@@ -952,6 +982,44 @@ input[type='range'] {
 
 /* 平板和手机：场景在最上面，素材库横着滑，设置和清单在下面 */
 @media (max-width: 980px) {
+  .qbar:not([hidden]) {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    left: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 6px 6px 6px 14px;
+    border-radius: 999px;
+    background: #ffffff;
+    box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.06), 0 8px 24px rgba(17, 17, 17, 0.14);
+  }
+
+  .qbar__name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .qbar .ibtn {
+    flex: none;
+  }
+
+  .has-sel .stage__hint {
+    display: none;
+  }
+
+  #insp {
+    scroll-margin-top: 12px;
+  }
+
   .bbody {
     grid-template-columns: minmax(0, 1fr);
     height: auto;
@@ -1104,5 +1172,14 @@ input[type='range'] {
 
   #insp {
     animation: none;
+  }
+}
+
+/* iPhone 上输入框的字小于 16px，一点就会把整页放大 */
+@media (hover: none) and (max-width: 980px) {
+  .field__input input,
+  .lib-search input,
+  .builder .sort {
+    font-size: 16px;
   }
 }

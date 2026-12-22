@@ -314,6 +314,11 @@
     $search.select();
   });
 
+  // 每张都能进 3D 时，「可 3D 复刻优先」排不出区别，就不列出来
+  if (D.SETUPS.every(function (it) { return it.d3; })) {
+    $sort.querySelector('[value="d3"]').remove();
+    if (state.sort === 'd3') state.sort = 'new';
+  }
   $sort.value = state.sort;
   $sort.addEventListener('change', function () {
     state.sort = $sort.value;

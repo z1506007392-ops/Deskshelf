@@ -2385,3 +2385,11 @@ a.shot:active {
     animation: none !important;
   }
 }
+
+/* iPhone 上输入框的字小于 16px，一点就会把整页放大 */
+@media (hover: none) and (max-width: 980px) {
+  .search input,
+  .sort {
+    font-size: 16px;
+  }
+}
