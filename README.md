@@ -2,12 +2,16 @@
 
 桌搭图库网站的前端静态原型：收录博主授权的真实桌搭照片，每张桌搭附一份「同款清单」，并能用 3D 小工具把桌面布局复刻出来。
 
-目前包含首页、详情页、好物页、3D 小工具和几张文字页，纯 HTML / CSS / JS，没有构建步骤。唯一的第三方代码是 3D 小工具用的 three.js，已经放在 `vendor/` 里，不从外部加载。
+目前包含首页、详情页、好物页、3D 小工具和几张文字页，纯 HTML / CSS / JS，打开就能用。改了桌搭数据、`detail.html` 或者各页的标题简介以后，要跑一次 `node tools/build-pages.mjs`（见「分享页和网址」）。唯一的第三方代码是 3D 小工具用的 three.js，已经放在 `vendor/` 里，不从外部加载。
 
 | 文件 | 说明 |
 | --- | --- |
 | `index.html` + `app.js` | 首页：导航、一行标题、分类筛选 / 搜索 / 排序、瀑布流卡片、加载更多、页脚 |
 | `detail.html` + `detail.js` | 详情页：按 `?slug=` 渲染图集、博主卡片、同款清单（按类别分组）、3D 复刻预览、博主的其他桌搭、相似桌搭 |
+| `setups/` | 每张桌搭自己的一页，由 `tools/build-pages.mjs` 按 `detail.html` 生成，标题、简介和预览图写死在网页里，分享出去才有卡片。**不要手改** |
+| `site.config.json` | 网站的网址，只写在这一处；换域名改这里 |
+| `tools/` | 生成分享页（`build-pages.mjs`）和预览图（`build-og.mjs`）的脚本，网页本身不用 |
+| `og/` `pages.js` `sitemap.xml` | 预览图、有自己页面的桌搭名单、给搜索引擎的页面清单，都是生成的 |
 | `photos.js` | 真实照片和标注位置：写了照片的桌搭，首页卡片和详情页就用照片，没写的继续用线稿 |
 | `mark.html` + `mark.js` + `mark.css` | 照片标注小工具（站内自己用，不在导航里，不让搜索引擎收录）：选桌搭、放照片、在第一张照片上点出每件同款的位置，生成一段代码粘进 `photos.js` |
 | `products.js` | 3D 小工具「按型号找」用的常见型号尺寸（显示器、笔记本、键鼠、挂灯、音箱、椅子等 21 款）和常见桌面尺寸，每款都写了尺寸出处 |
@@ -81,6 +85,15 @@ python3 -m http.server 8000
 - **其他几张**：在缩略图里切换，完整放进大图；只有一张照片时不显示缩略图。编号只在第一张上
 - **编号点**：有照片的桌搭每件东西各标各的，没标位置的那件就不放点；没有照片的桌搭还是按线稿，每个品类只标第一件
 
+## 分享页和网址
+
+微信、iMessage 这些读链接预览的程序不运行脚本，所以每张桌搭有一页现成的 `setups/<slug>.html`，标题、简介和预览图直接写在里面。
+
+- **什么时候要重新生成**：改了 `shared.js` 里的桌搭、`photos.js`、`detail.html`，或者其他页面的标题和简介。跑 `node tools/build-pages.mjs`，把改动一起提交；忘了的话，GitHub 上的「检查分享页是不是最新的」会变红
+- **新加桌搭或换照片**：再画一张预览图，`npm install --no-save sharp @resvg/resvg-js`，然后 `node tools/build-og.mjs <slug>`，最后跑一次 `build-pages.mjs`
+- **换域名**：改 `site.config.json` 里的 `url`（以 `/` 结尾），跑 `node tools/build-pages.mjs`。站内链接全是相对地址，不用动
+- 老地址 `detail.html?slug=` 一直能用
+
 ## 现在是占位的部分
 
 - 还没有写进 `photos.js` 的桌搭用占位线稿，由 `sketch.js` 按示例数据和容器的宽高比生成，没有使用任何真实博主的照片
@@ -110,5 +123,5 @@ python3 -m http.server 8000
 
 - 首页：`index.html?cat=极简&q=理线&sort=saved`。`cat` 是分类，`saved=1` 是我的收藏，`q` 搜索标题、路径、博主、标签和清单里的物品，`sort` 可取 `new`（默认）、`saved`、`d3`。在页面上改筛选会同步写回地址栏
 - 好物页：`goods.html?group=灯光&q=台灯`。`group` 是分类，`q` 搜物品名
-- 详情页：`detail.html?slug=white-oak-minimal`。不带 `slug` 显示第一张，`slug` 不存在时显示「没有找到」
+- 详情页：`setups/white-oak-minimal.html`，老地址 `detail.html?slug=white-oak-minimal` 也能用。不带 `slug` 显示第一张，`slug` 不存在时显示「没有找到」
 - 3D 小工具：`build.html?slug=white-oak-minimal`。不带 `slug` 是一张空桌子；地址后面带 `#s=...` 时打开的是别人分享的布局

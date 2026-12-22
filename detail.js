@@ -1,4 +1,4 @@
-/* deskshelf 详情页：按地址里的 ?slug= 渲染对应桌搭，
+/* deskshelf 详情页：渲染一张桌搭（setups/<slug>.html 和 detail.html?slug= 共用），
    处理图集切换和收藏（收藏存在浏览器 localStorage 里）。 */
 (function () {
   'use strict';
@@ -10,7 +10,8 @@
     return document.getElementById(id);
   }
 
-  var slug = new URLSearchParams(window.location.search).get('slug');
+  // 桌搭自己的页面（setups/<slug>.html）把 slug 写在页面里；detail.html 从地址里读
+  var slug = D.pageSlug || new URLSearchParams(window.location.search).get('slug');
   // 不带 slug 时显示第一张
   var setup = slug == null ? D.SETUPS[0] : D.find(slug);
 
@@ -24,6 +25,13 @@
   }
 
   document.title = setup.title + ' · deskshelf';
+  // 从老地址 detail.html?slug= 进来的，告诉搜索引擎正式地址是哪个
+  if (!D.pageSlug) {
+    var canonical = D.el('link');
+    canonical.rel = 'canonical';
+    canonical.href = new URL(D.detailUrl(setup), window.location.href).href;
+    document.head.appendChild(canonical);
+  }
   $('crumb-slug').textContent = setup.slug;
   $('setup-path').textContent = '/setups/' + setup.slug;
   $('setup-title').textContent = setup.title;
@@ -488,7 +496,7 @@
   $('dock-3d').hidden = !setup.d3;
   if (setup.d3) {
     // 两个入口都打开 3D 小工具，并带上这张桌搭
-    var buildUrl = 'build.html?slug=' + encodeURIComponent(setup.slug);
+    var buildUrl = D.local('build.html?slug=') + encodeURIComponent(setup.slug);
     $('to-replica').href = buildUrl;
     $('open-3d').href = buildUrl;
     $('dock-3d').href = buildUrl;
@@ -538,7 +546,7 @@
     });
     // 还没有博主主页，先用首页的搜索（搜索会匹配博主昵称）
     var byLink = $('more-by-link');
-    byLink.href = 'index.html?q=' + encodeURIComponent(setup.by);
+    byLink.href = D.local('index.html?q=') + encodeURIComponent(setup.by);
     byLink.textContent = '/setups?q=' + setup.by;
     byLink.insertAdjacentHTML('beforeend', D.ARROW_ICON);
   }
@@ -587,7 +595,8 @@
   });
 
   // ---------- 分享：手机和支持的浏览器调起系统分享，其他情况复制链接 ----------
-  var shareUrl = new URL('detail.html?slug=' + encodeURIComponent(setup.slug), window.location.href).href;
+  // 分享的是桌搭自己的那一页，发到微信、iMessage 这些地方能带出标题和图
+  var shareUrl = new URL(D.detailUrl(setup), window.location.href).href;
 
   function copied(ok) {
     D.toast(ok ? '链接已复制，可以发给朋友了' : '没能自动复制，地址栏里的链接可以直接分享');
