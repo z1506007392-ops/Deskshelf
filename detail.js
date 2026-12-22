@@ -30,18 +30,22 @@
   $('setup-desc').textContent = setup.desc;
   $('creator-avatar').textContent = setup.by.charAt(0);
   $('creator-name').textContent = setup.by;
+  // 博主那一栏的说明：示例要写明是示例，收录了真实照片的才写「经授权收录」
+  document.querySelector('.creator__note').textContent = setup.sample
+    ? '示例桌搭 · 昵称、清单和价格都是示例'
+    : '经授权收录' + (/^https:\/\/([\w-]+\.)*(xiaohongshu\.com|xhslink\.com)\//.test(setup.post) ? ' · 来自小红书' : '');
   if (setup.rendered) {
     document.querySelector('.creator__note').textContent = 'Blender 建模与渲染 · 尺寸为估算值';
-    $('post-link').remove();
-    document.querySelector('.items-section__intro > p').textContent = '点全景图上的编号查看对应物品。显示器、挂灯和悬臂在 3D 中可以一起移动。';
+    document.querySelector('.items-section__intro > p').textContent = '点全景图上的编号查看对应物品，点「淘宝」「京东」搜同款。显示器、挂灯和悬臂在 3D 中可以一起移动。';
   }
-  // photos.js 里写了原帖链接时，「查看原帖」直接跳过去
+  // photos.js 里写了原帖链接时才有「查看原帖」
   if (/^https:\/\//.test(setup.post)) {
     var post = $('post-link');
     post.href = setup.post;
     post.target = '_blank';
     post.rel = 'noopener noreferrer';
-    post.removeAttribute('data-soon');
+  } else {
+    $('post-link').remove();
   }
 
   // ---------- 图集 ----------
@@ -161,16 +165,8 @@
   var grouped = D.groupItems(setup.items);
 
   // 参考价：示例数据里的价格区间，不是实时售价
-  function yuan(n) {
-    return '¥' + n.toLocaleString('en-US');
-  }
-  function range(low, high) {
-    return low === high ? yuan(low) : yuan(low) + '–' + yuan(high).slice(1);
-  }
-  function priceText(low, high) {
-    if (!low && !high) return '参考价待补';
-    return '参考价 ' + range(low, high);
-  }
+  var range = D.priceRange;
+  var priceText = D.priceText;
   function sum(items) {
     var total = { low: 0, high: 0 };
     items.forEach(function (item) {
@@ -252,15 +248,6 @@
     hotRow = row;
   }
 
-  function goLink(item, className) {
-    var link = D.el('a', className, '去看看');
-    link.insertAdjacentHTML('beforeend', D.EXTERNAL_ICON);
-    link.href = '#';
-    link.setAttribute('data-soon', '购买链接还没接入，现在的价格是示例参考价。');
-    link.setAttribute('aria-label', '去看看：' + item.name);
-    return link;
-  }
-
   function altTag() {
     return D.el('span', 'tag-alt', '平替');
   }
@@ -300,7 +287,11 @@
       }
       li.appendChild(thumb);
       li.appendChild(text);
-      if (!setup.rendered) li.appendChild(goLink(item, 'item__go'));
+      var shops = D.el('div', 'item__shops');
+      D.shopAnchors(item, 'item__go').forEach(function (link) {
+        shops.appendChild(link);
+      });
+      li.appendChild(shops);
       list.appendChild(li);
 
       var where;
@@ -342,7 +333,7 @@
   var sheet = $('spot-sheet');
   var openEntry = null;
 
-  // 小卡和底部弹层共用一份内容：图标、编号和品类、名字、参考价、平替，下面两个按钮
+  // 小卡和底部弹层共用一份内容：图标、编号和品类、名字、参考价、平替，下面是去淘宝、京东搜和「在清单里看」
   function fillPick(holder, entry, nameId) {
     var item = entry.item;
     holder.textContent = '';
@@ -368,14 +359,17 @@
     holder.appendChild(top);
 
     var actions = D.el('div', 'pick__actions');
-    var go = goLink(item, 'btn btn--dark btn--sm pick__go');
+    var shops = D.shopAnchors(item, 'btn btn--sm', function (shop) { return shop + '搜同款'; });
+    shops[0].classList.add('btn--dark');
     var jump = D.el('button', 'btn btn--sm pick__jump', '在清单里看');
     jump.type = 'button';
     jump.addEventListener('click', function () {
       closePick(false);
       jumpTo(entry.row);
     });
-    if (!setup.rendered) actions.appendChild(go);
+    shops.forEach(function (link) {
+      actions.appendChild(link);
+    });
     actions.appendChild(jump);
     holder.appendChild(actions);
 
@@ -387,7 +381,7 @@
       closePick(true);
     });
     holder.appendChild(close);
-    return go;
+    return shops[0];
   }
 
   // 小卡放在编号的左边或右边（哪边地方大放哪边），上下以编号为中心，不超出大图

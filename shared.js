@@ -34,6 +34,12 @@
     return GROUPS.length;
   }
 
+  // 分组的名字，好物页的分类用它；没归类的品类叫「其他」
+  function groupName(kind) {
+    var g = groupOf(kind);
+    return g < GROUPS.length ? GROUPS[g][0] : '其他';
+  }
+
   // 按分组排好的清单：[{ name: 组名, items: [...] }]，组内保持数据里的顺序
   function groupItems(items) {
     var grouped = [];
@@ -80,6 +86,7 @@
 
   // 每个桌搭自己的简介和同款清单：[物品名, 品类, 参考价下限, 参考价上限, 平替]（人民币，示例数据，不是实时售价）
   // 平替可省，写成 [平替物品名, 参考价下限, 参考价上限]，详情页会在那一行标「平替」。示例数据里还没有填
+  // 再往后可以写这件东西自己的购买链接，比如 { '淘宝': 'https://...', '京东': 'https://...' }；没写的平台按物品名搜
   var OVERRIDES = {
     onyx: {
       desc: '左侧的玻璃机箱和右侧耳机架分列两端，显示器用悬臂固定，桌面中间留给键盘和鼠标。挂灯把光收在操作区，白色窗帘给深色桌面补了一层柔光。',
@@ -206,6 +213,7 @@
     return {
       slug: r[0],
       rendered: r[0] === 'onyx',
+      sample: !photos, // 没有照片的都是示例：昵称、清单、参考价是编出来看效果的，页面上要标明
       title: r[1],
       cat: r[2],
       ratio: photos ? String(photoRatio(photos[0])) : r[3],
@@ -226,7 +234,8 @@
           kind: item[1],
           low: item[2] || 0,
           high: item[3] || 0,
-          alt: alt ? { name: alt[0], low: alt[1] || 0, high: alt[2] || 0 } : null
+          alt: alt ? { name: alt[0], low: alt[1] || 0, high: alt[2] || 0 } : null,
+          links: item[5] || null
         };
       }),
       idx: i,
@@ -276,6 +285,76 @@
     return 'index.html?' + key + '=' + encodeURIComponent(tag);
   }
 
+  // ---------- 参考价 ----------
+  function yuan(n) {
+    return '¥' + n.toLocaleString('en-US');
+  }
+
+  function priceRange(low, high) {
+    return low === high ? yuan(low) : yuan(low) + '–' + yuan(high).slice(1);
+  }
+
+  function priceText(low, high) {
+    if (!low && !high) return '参考价待补';
+    return '参考价 ' + priceRange(low, high);
+  }
+
+  // ---------- 去哪买：没有专门的购买链接时，按物品名去淘宝、京东搜同款 ----------
+  // 手机和电脑的搜索页地址不一样，按设备选。加一个平台只要在这里加一行
+  var SHOPS = [
+    {
+      name: '淘宝',
+      wide: 'https://s.taobao.com/search?q=',
+      phone: 'https://main.m.taobao.com/search/index.html?q='
+    },
+    {
+      name: '京东',
+      wide: 'https://search.jd.com/Search?enc=utf-8&keyword=',
+      phone: 'https://so.m.jd.com/ware/search.action?keyword='
+    }
+  ];
+
+  // 「27 英寸 4K 显示器 × 2」「魔术贴扎带 20 条」这种数量不放进搜索词；「160 × 70」是尺寸，要留着
+  function shopQuery(name) {
+    return name.replace(/([^\d\s])\s*×\s*\d+$/, '$1').replace(/\s+\d+\s*条$/, '').trim();
+  }
+
+  function shopLinks(item) {
+    var phone = window.matchMedia('(hover: none) and (max-width: 900px)').matches;
+    return SHOPS.map(function (shop) {
+      var own = item.links && item.links[shop.name];
+      return {
+        name: shop.name,
+        url: /^https:\/\//.test(own) ? own : (phone ? shop.phone : shop.wide) + encodeURIComponent(shopQuery(item.name))
+      };
+    });
+  }
+
+  // 一件物品的一组购买链接，text 决定按钮上写什么
+  function shopAnchors(item, className, text) {
+    return shopLinks(item).map(function (shop) {
+      var link = el('a', className, text ? text(shop.name) : shop.name);
+      link.insertAdjacentHTML('beforeend', EXTERNAL_ICON);
+      link.href = shop.url;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer nofollow';
+      link.setAttribute('aria-label', '去' + shop.name + '看：' + item.name);
+      return link;
+    });
+  }
+
+  // ---------- 搜索：几个词都要对上。空格不影响，搜「4K显示器」也能找到「4K 显示器」 ----------
+  function searchTerms(q) {
+    return q.toLowerCase().split(/\s+/).filter(Boolean);
+  }
+
+  function searchHit(terms, texts) {
+    var hay = texts.join('|').toLowerCase().replace(/\s+/g, '');
+    return terms.every(function (term) {
+      return hay.indexOf(term) >= 0;
+    });
+  }
+
   // ---------- 收藏：存 slug 列表；浏览器禁用存储时退回到只在当前页面有效 ----------
   var SAVED_KEY = 'deskshelf:saved';
   var savedFallback = null;
@@ -300,14 +379,21 @@
       return s !== slug;
     });
     if (saved) list.push(slug);
+    var kept = true;
     try {
       window.localStorage.setItem(SAVED_KEY, JSON.stringify(list));
       savedFallback = null;
-      return true;
     } catch (err) {
       savedFallback = list;
-      return false;
+      kept = false;
     }
+    paintSavedLink();
+    return kept;
+  }
+
+  // 收藏过、现在也还在站里的桌搭，最近收藏的在前
+  function savedSetups() {
+    return readSaved().map(find).filter(Boolean).reverse();
   }
 
   // 收藏按钮点下去之后的反馈：图标弹一下，底部出提示条
@@ -320,7 +406,7 @@
       );
     }
     if (!saved) toast('已取消收藏');
-    else toast(kept ? '已收藏，保存在这台设备的浏览器里' : '已收藏，但这个浏览器存不下来，关掉页面就没了');
+    else toast(kept ? '已收藏，在页面顶部的「收藏」里能找到' : '已收藏，但这个浏览器存不下来，关掉页面就没了');
   }
 
   // 给占位图上色并放进线稿。data-shot 记着是哪张桌搭，页面转场靠它配对
@@ -373,7 +459,7 @@
       tag.innerHTML = CUBE_ICON + '<span><span class="tag-3d__more">可 </span>3D<span class="tag-3d__more"> 复刻</span></span>';
       shot.appendChild(tag);
     }
-    shot.appendChild(el('span', 'shot__label', it.rendered ? 'Blender 渲染' : it.items.length + ' 件同款'));
+    shot.appendChild(el('span', 'shot__label', it.rendered ? 'Blender 渲染' : (it.sample ? '示例 · ' : '') + it.items.length + ' 件同款'));
 
     // 图下面一行：标题和博主；标题和图是同一个链接，键盘只停一次
     var meta = el('div', 'card__meta');
@@ -458,6 +544,30 @@
     }, 2600);
   }
 
+  // ---------- 顶部的「收藏」入口：每一页都有，由脚本放在登录按钮前面 ----------
+  var savedLink = null;
+
+  function paintSavedLink() {
+    if (!savedLink) return;
+    var n = savedSetups().length;
+    savedLink.lastChild.textContent = n ? String(n) : '';
+    savedLink.setAttribute('aria-label', '我的收藏，' + n + ' 张');
+  }
+
+  (function () {
+    var login = document.querySelector('.site-header__login');
+    if (!login) return;
+    savedLink = el('a', 'site-header__saved');
+    savedLink.href = 'index.html?saved=1';
+    savedLink.innerHTML = BOOKMARK_ICON;
+    savedLink.appendChild(el('span', '', '收藏'));
+    savedLink.appendChild(el('span', 'site-header__count'));
+    login.parentNode.insertBefore(savedLink, login);
+    paintSavedLink();
+    window.addEventListener('pageshow', paintSavedLink);
+    window.addEventListener('storage', paintSavedLink);
+  })();
+
   // ---------- 登录 ----------
   // 登录还没有后端，点击后用弹层说明，而不是毫无反应
   var loginDialog = null;
@@ -495,7 +605,7 @@
   });
 
   // ---------- 还没做好的入口 ----------
-  // 原帖和购买链接还没接上，点了以后用提示条说明，而不是跳到页首或毫无反应
+  // 写了 data-soon 的链接还没有去处，点了以后用提示条说明，而不是跳到页首或毫无反应
   document.addEventListener('click', function (event) {
     var link = event.target.closest && event.target.closest('[data-soon]');
     if (!link) return;
@@ -558,7 +668,15 @@
     paintShot: paintShot,
     photoArt: photoArt,
     photoRatio: photoRatio,
+    GROUP_NAMES: GROUPS.map(function (g) { return g[0]; }),
+    groupName: groupName,
     groupItems: groupItems,
+    priceRange: priceRange,
+    priceText: priceText,
+    shopAnchors: shopAnchors,
+    searchTerms: searchTerms,
+    searchHit: searchHit,
+    savedSetups: savedSetups,
     card: card,
     motionOK: motionOK,
     transition: transition,

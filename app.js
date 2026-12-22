@@ -11,9 +11,13 @@
   var ROW_GAP = 28;
   var EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 
+  // 「我的收藏」和分类排在同一行，地址里写成 ?saved=1
+  var SAVED = '我的收藏';
+  var VIEWS = D.CATS.concat(SAVED);
+
   var params = new URLSearchParams(window.location.search);
   var state = {
-    cat: D.CATS.indexOf(params.get('cat')) >= 0 ? params.get('cat') : '全部',
+    cat: params.get('saved') === '1' ? SAVED : (D.CATS.indexOf(params.get('cat')) >= 0 ? params.get('cat') : '全部'),
     q: params.get('q') || '',
     sort: SORTS.indexOf(params.get('sort')) >= 0 ? params.get('sort') : 'new',
     shown: PAGE_SIZE
@@ -40,12 +44,31 @@
 
   // ---------- 数据 ----------
 
+  function about(it) {
+    return [it.slug, it.title, it.by].concat(it.tags);
+  }
+
+  function itemText(item) {
+    return [item.name, item.kind, item.alt ? item.alt.name : ''].join(' ');
+  }
+
+  // 靠清单里的物品搜出来的，卡片左下角写上是哪一件，免得看不出为什么会出现
+  function hitLabel(it) {
+    var terms = D.searchTerms(state.q);
+    if (!terms.length || D.searchHit(terms, about(it))) return '';
+    var hit = it.items.filter(function (item) {
+      return D.searchHit(terms, [itemText(item)]);
+    })[0];
+    return hit ? '有 ' + hit.name : '';
+  }
+
   function matches() {
-    var q = state.q.trim().toLowerCase();
-    var list = D.SETUPS.filter(function (it) {
-      var inCat = state.cat === '全部' || it.cat === state.cat;
-      var text = [it.slug, it.title, it.by].concat(it.tags).join(' ').toLowerCase();
-      return inCat && (!q || text.indexOf(q) >= 0);
+    var terms = D.searchTerms(state.q);
+    // 收藏按最近收藏的在前，其他按收录顺序
+    var pool = state.cat === SAVED ? D.savedSetups() : D.SETUPS.slice();
+    var list = pool.filter(function (it) {
+      var inCat = state.cat === '全部' || state.cat === SAVED || it.cat === state.cat;
+      return inCat && (!terms.length || D.searchHit(terms, about(it).concat(it.items.map(itemText))));
     });
     if (state.sort === 'saved') {
       list.sort(function (a, b) { return b.saved - a.saved; });
@@ -62,7 +85,8 @@
   // 当前筛选，按原样写（不转义），地址栏和列表上方那行字都用它
   function queryPairs() {
     var pairs = [];
-    if (state.cat !== '全部') pairs.push(['cat', state.cat]);
+    if (state.cat === SAVED) pairs.push(['saved', '1']);
+    else if (state.cat !== '全部') pairs.push(['cat', state.cat]);
     if (state.q.trim()) pairs.push(['q', state.q.trim()]);
     if (state.sort !== 'new') pairs.push(['sort', state.sort]);
     return pairs;
@@ -188,6 +212,11 @@
     } else {
       $grid.replaceChildren.apply($grid, nodes);
     }
+    visible.forEach(function (it, i) {
+      var label = nodes[i].querySelector('.shot__label');
+      if (!label.dataset.text) label.dataset.text = label.textContent;
+      label.textContent = hitLabel(it) || label.dataset.text;
+    });
     nameCards();
     layout();
 
@@ -203,6 +232,13 @@
 
     $reset.hidden = !filtered() || list.length === 0;
     $empty.hidden = list.length > 0;
+    // 一张都没收藏过，和收藏了但没搜到，说的话不一样
+    var noneSaved = state.cat === SAVED && !D.savedSetups().length;
+    $empty.querySelector('.empty__title').textContent = noneSaved ? '还没有收藏过桌搭。' : '没有匹配的桌搭。';
+    $empty.querySelector('.empty__desc').textContent = noneSaved
+      ? '点卡片右上角的书签就能收藏，收藏存在这台设备的浏览器里。'
+      : '换个分类或关键词，或者清除筛选看全部。';
+    $('empty-reset').textContent = noneSaved ? '去看看桌搭' : '清除筛选';
     $more.hidden = list.length <= state.shown;
     $end.hidden = !(list.length > PAGE_SIZE && list.length <= state.shown);
     $searchClear.hidden = state.q === '';
@@ -260,9 +296,14 @@
     update(true);
   }
 
-  $count.textContent = '/setups · ' + D.SETUPS.length.toLocaleString('en-US') + ' 张桌搭';
+  function sampleNote() {
+    var n = D.SETUPS.filter(function (it) { return it.sample; }).length;
+    return n ? '，其中 ' + n + ' 张是示例' : '';
+  }
 
-  D.CATS.forEach(function (label) {
+  $count.textContent = '/setups · ' + D.SETUPS.length.toLocaleString('en-US') + ' 张桌搭' + sampleNote();
+
+  VIEWS.forEach(function (label) {
     var chip = D.el('button', 'chip', label);
     chip.type = 'button';
     chip.dataset.cat = label;
