@@ -399,6 +399,7 @@ main:focus {
 }
 
 .chips--scroll {
+  flex: none;
   flex-wrap: nowrap;
   min-width: 0;
 }
