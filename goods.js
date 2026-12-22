@@ -136,4 +136,6 @@
     search.focus();
   });
   apply();
+  // 窄屏上分类是横着滑的，带着分类进来时把选中的那个露出来
+  chips.scrollLeft = chips.querySelector('[aria-pressed="true"]').offsetLeft - 16;
 })();
