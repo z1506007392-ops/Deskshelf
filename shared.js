@@ -219,7 +219,9 @@
     // photos.js 里写了照片的桌搭用照片，卡片比例跟着第一张照片走
     var real = PHOTOS[r[0]];
     var photos = real && real.photos && real.photos.length ? real.photos.map(function (photo) {
-      return Object.assign({}, photo, { src: /^(https?:|data:|\/)/.test(photo.src) ? photo.src : local(photo.src) });
+      var copy = Object.assign({}, photo, { src: /^(https?:|data:|\/)/.test(photo.src) ? photo.src : local(photo.src) });
+      if (copy.card) copy.card = local(copy.card);
+      return copy;
     }) : null;
     var demoRender = !!(photos && real.render); // 图是 3D 渲染的示例，不是实拍
     return {
@@ -445,6 +447,11 @@
     var holder = el('span', 'shot__art');
     var img = document.createElement('img');
     img.className = 'shot__photo';
+    // 卡片上用小图；屏幕特别宽或特别清晰时浏览器自己换大图
+    if (photo.card && photo.w) {
+      img.sizes = '(max-width: 640px) 46vw, (max-width: 1000px) 31vw, 320px';
+      img.srcset = photo.card + ' 720w, ' + photo.src + ' ' + photo.w + 'w';
+    }
     img.src = photo.src;
     img.alt = alt || '';
     if (photo.w && photo.h) {
