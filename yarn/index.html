@@ -14,9 +14,13 @@
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #app{position:fixed;inset:0}
-#board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
-#board:focus{outline:0}
-button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+#board{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* 透明的触感层：iPhone 只有手指真的点到带开关的 label 才会震，所以它盖在棋盘和按钮上 */
+.tk{position:absolute;inset:0;border-radius:inherit;cursor:pointer}
+.tk input{position:absolute;left:50%;top:50%;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+#pad{display:block;touch-action:none;cursor:default}
+#pad:focus{outline:0}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;position:relative;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 b,#time,h2,.big,.tool span{font-family:"ZCOOL KuaiLe","PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif;font-weight:400}
 svg{display:block;width:100%;height:100%}
@@ -94,12 +98,15 @@ h2{margin:0 0 4px;font-size:32px;line-height:1.1;text-align:center}
 @keyframes bl{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 .tail{animation:tl 2.4s ease-in-out infinite;transform-origin:22px 48px}
 @keyframes tl{50%{transform:rotate(9deg)}}
+#card.jolt{animation:jolt .42s}
+@keyframes jolt{15%{transform:translateX(-7px) rotate(-2deg)}35%{transform:translateX(6px) rotate(2deg)}55%{transform:translateX(-4px)}75%{transform:translateX(2px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
-  <canvas id="board" tabindex="0" role="application" aria-label="毛线图案，点箭头抽线。用键盘的话，方向键选线，回车抽"></canvas>
+  <canvas id="board" aria-hidden="true"></canvas>
+  <label id="pad" class="tk" tabindex="0" role="application" aria-label="毛线图案，点箭头抽线。用键盘的话，方向键选线，回车抽"><input type="checkbox" switch tabindex="-1" aria-hidden="true"></label>
   <header>
     <button id="bSet" class="round" aria-label="设置"></button>
     <button id="bMode" class="switch" role="switch" aria-label="晚上模式"><i></i></button>
@@ -539,7 +546,7 @@ $('bHint').firstElementChild.innerHTML=I.hint;$('bGuide').firstElementChild.inne
 /* ---------- 存档 ---------- */
 let mem=null;
 const read=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.max)return s}catch(e){}return null};
-let S={max:1,stars:{},opt:{sound:true,calm:false,mode:''},cur:null,seen:0};
+let S={max:1,stars:{},opt:{sound:true,buzz:true,calm:false,mode:''},cur:null,seen:0};
 function adopt(d){const m=d&&Math.floor(+d.max);if(m>=1&&m<1e5)S={...S,...d,max:m,opt:{...S.opt,...d.opt},stars:{...d.stars}}}
 function save(){if(G)S.cur=G.over?{n:G.n,gen:GEN}:{n:G.n,gen:GEN,gone:G.l.strands.map((_,i)=>i).filter(i=>!G.alive.has(i)),hearts:G.hearts,left:G.left,hints:G.hints,cont:G.cont,used:G.used,started:G.started};
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -554,6 +561,20 @@ function hiss(t,d,f0,f1,g){const a=audio();if(!a)return;if(!nz){nz=a.createBuffe
 const SC=[392,440,523,587,659,784,880,1047,1175,1319];
 const snd={pull(k,len){hiss(0,.12+len*.018,700,3400,.16);tone(SC[Math.min(k,9)],.03,.22,.13)},bump(){tone(150,0,.18,.3,'sine',62);hiss(0,.09,500,200,.25)},heart(){tone(330,.12,.18,.1);tone(247,.26,.3,.1)},hint(){tone(784,0,.14,.09);tone(1175,.09,.22,.09)},tick(){tone(1000,0,.05,.05,'square')},
  win(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.1,.4,.13))},lose(){[392,330,262].forEach((f,i)=>tone(f,i*.17,.4,.12))},tap(){tone(620,0,.05,.05)}};
+
+/* ---------- 震动 ----------
+   安卓：navigator.vibrate，长短随便编。
+   iPhone：网页没有震动接口，只有手指真的点到一个开关（或它的 label）时，系统才会轻轻震一下，代码里模拟的点击不算。
+   所以棋盘和按钮上各盖一层透明的 label，里面藏一个没有用处的开关；armed 决定棋盘上这一下要不要震。 */
+const BUZZ={tap:8,pull:14,bump:[45,35,70],win:[25,45,25,45,25,60,110],lose:[90,60,140]};
+function buzz(k){if(S.opt.buzz&&navigator.vibrate)try{navigator.vibrate(BUZZ[k])}catch(e){}}
+const pad=$('pad');let armed=false;
+function wire(l,home){const i=l.firstElementChild;i.addEventListener('click',e=>e.stopPropagation());i.addEventListener('change',e=>e.stopPropagation());i.addEventListener('focus',()=>home.focus({preventScroll:true}))}
+function tick(b){if(b.disabled||b.querySelector('.tk'))return;const l=document.createElement('label');l.className='tk';l.setAttribute('aria-hidden','true');l.innerHTML='<input type="checkbox" switch tabindex="-1">';b.append(l);wire(l,b)}
+wire(pad,pad);
+document.addEventListener('click',e=>{const t=e.target,l=t.classList&&t.classList.contains('tk')?t:null;if(!l)return;
+  if(l===pad?!(armed&&S.opt.buzz):!S.opt.buzz&&!l.closest('[data-a=buzz]'))e.preventDefault(); // 不让这一下传到开关上，就不会震
+  armed=false},true);
 
 /* ---------- 颜色模式 ---------- */
 const root=document.documentElement;let ink={};
@@ -599,7 +620,7 @@ function tapStrand(i){
   if(!G.started){G.started=true;if(G.n===1)say('前面有线挡着就抽不动，还会扣一颗心',4200)}
   const s=G.l.strands[i],v=C.look(G.l,G.g,i),now=performance.now();
   if(v.by<0){
-    drop(i);if(G.hot===i)G.hot=-1;G.combo=now-G.last<2600?G.combo+1:0;G.last=now;snd.pull(G.combo,s.p.length);
+    drop(i);if(G.hot===i)G.hot=-1;G.combo=now-G.last<2600?G.combo+1:0;G.last=now;snd.pull(G.combo,s.p.length);buzz('pull');
     fx.push({k:'out',i,s,t0:now,far:s.p.length+edge(s)+1});fluff(s.p[s.p.length-1],s.c,5);
     $('ball').style.setProperty('--yarn',PAL[s.c]);if(G.combo&&G.combo%5===0){face('H',900);say('连抽 '+(G.combo+1)+' 根！',1200)}
     hud();if(!G.alive.size)finish()
@@ -608,13 +629,14 @@ function tapStrand(i){
   }
   save();dirty=true}
 function hit(f){ // 撞到挡路的线
-  G.flash.set(f.by,performance.now());snd.bump();shake=performance.now();if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}
+  G.flash.set(f.by,performance.now());snd.bump();buzz('bump');shake=performance.now();shakeDir=f.s.d;jolt();
   if(G.over)return;G.hearts--;face('S',900);hud();
   if(G.hearts<=0){snd.heart();fail('hearts')}else{snd.heart();say('被变红的那根挡住了',1900)}
   save()}
-let shake=-1e9;
-function finish(){G.over=true;S.stars[G.n]=Math.max(S.stars[G.n]||0,G.cont?1:G.hearts);S.max=Math.max(S.max,G.n+1);face('H');hush();const me=G;busy=setTimeout(()=>{if(G===me){snd.win();winSheet()}},calm?250:850)}
-function fail(why){G.over=true;G.why=why;hush();const me=G;busy=setTimeout(()=>{if(G===me){snd.lose();loseSheet()}},750)}
+let shake=-1e9,shakeDir=0;const SHAKE=420;
+function jolt(){const c=$('card');c.classList.remove('jolt');void c.offsetWidth;c.classList.add('jolt')}
+function finish(){G.over=true;S.stars[G.n]=Math.max(S.stars[G.n]||0,G.cont?1:G.hearts);S.max=Math.max(S.max,G.n+1);face('H');hush();const me=G;busy=setTimeout(()=>{if(G===me){snd.win();buzz('win');winSheet()}},calm?250:850)}
+function fail(why){G.over=true;G.why=why;hush();const me=G;busy=setTimeout(()=>{if(G===me){snd.lose();buzz('lose');loseSheet()}},750)}
 
 /* ---------- 顶部信息和小猫 ---------- */
 function hud(){$('lvName').textContent='第 '+G.n+' 关';$('hearts').innerHTML=[0,1,2].map(i=>I.heart.replace('<svg','<svg class="'+(i<G.hearts?'':'lost')+'"')).join('');$('hearts').setAttribute('aria-label','还剩 '+G.hearts+' 颗心');
@@ -650,7 +672,7 @@ function poly(s){cx.beginPath();s.p.forEach(([x,y],i)=>{const a=O.x+(x+.5)*K,b=O
 function line(s,w,c,al=1,dash){cx.globalAlpha=al;cx.strokeStyle=c;cx.lineWidth=w*K;cx.setLineDash(dash||[]);poly(s);cx.stroke();cx.setLineDash([]);cx.globalAlpha=1}
 function draw(now){
   if(tween){const k=clamp((now-tween.t0)/tween.d,0,1),e=1-(1-k)**3;for(const q of'xyz')cam[q]=tween.a[q]+(tween.b[q]-tween.a[q])*e;slide();if(k>=1)tween=null}
-  const l=G.l;K=cs();O=org();const sh=now-shake;if(sh<260&&!calm)O={x:O.x+Math.sin(sh/18)*5*(1-sh/260),y:O.y};
+  const l=G.l;K=cs();O=org();const sh=now-shake;if(sh>=0&&sh<SHAKE&&!calm){const q=(1-sh/SHAKE)**2,a=Math.cos(sh/17)*13*q,b=Math.sin(sh/23)*5*q;O={x:O.x+DX[shakeDir]*a+DY[shakeDir]*b,y:O.y+DY[shakeDir]*a+DX[shakeDir]*b}}
   cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,VW,VH);cx.lineCap=cx.lineJoin='round';
   const moving=new Set(fx.map(f=>f.i)),sx=x=>Math.round((O.x+x*K)*dpr)/dpr,sy=y=>Math.round((O.y+y*K)*dpr)/dpr;
   // 毛毡底上的小圆点
@@ -667,7 +689,7 @@ function draw(now){
   if(guide)G.alive.forEach(i=>{if(moving.has(i))return;const s=l.strands[i],dk=lum(PAL[s.c])<=125;if(s.p.length>1){line(s,.2,dk?'#000':'#fff',.35);line(s,.1,dk?'#fff':'#33221c',.8)}const[tx,ty]=s.p[0];if(s.p.length>1){cx.fillStyle=dk?'#fff':'#33221c';cx.beginPath();cx.arc(O.x+(tx+.5)*K,O.y+(ty+.5)*K,K*.14,0,TAU);cx.fill()}});
   G.flash.forEach((t,i)=>{const k=(now-t)/900;if(k>=1||!G.alive.has(i))return G.flash.delete(i);mark(i,'#ff2d1f',(1-k)*(Math.sin(now/55)*.2+.8),.45*(1-k))});
   if(peek&&peek.by>=0)mark(peek.by,'#ff2d1f',1,.4);
-  for(const i of[lit,peek?peek.i:-1,document.activeElement===cv?sel:-1,G.hot]){if(i<0||!G.alive.has(i)||moving.has(i))continue;i===G.hot?mark(i,'#ffb300',.75+.25*Math.sin(now/190),0):mark(i,'#fff',.95,.22)}
+  for(const i of[lit,peek?peek.i:-1,document.activeElement===pad?sel:-1,G.hot]){if(i<0||!G.alive.has(i)||moving.has(i))continue;i===G.hot?mark(i,'#ffb300',.75+.25*Math.sin(now/190),0):mark(i,'#fff',.95,.22)}
   // 箭头
   const tile=(s,x,y)=>cx.drawImage(arrowTile(s.c,s.d),O.x+x*K+K*.02,O.y+y*K+K*.01,K*.96,K*1.06);
   G.alive.forEach(i=>{if(moving.has(i))return;const s=l.strands[i],[x,y]=s.p[s.p.length-1];tile(s,x,y)});
@@ -689,7 +711,7 @@ function fluff([x,y],c,n){if(calm)return;for(let i=0;i<n;i++)bits.push({x:x+.5,y
 let prev=0,sec=0,sv8=0;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.25,(now-prev)/1000);prev=now;if(!G)return;
   if(G.started&&!G.over&&$('veil').hidden&&!document.hidden){G.used+=dt;if(!S.opt.calm){G.left-=dt;const s=Math.ceil(G.left);if(s!==sec){sec=s;if(s<=10&&s>0)snd.tick()}if(G.left<=0){G.left=0;fail('time')}}clock();if((sv8+=dt)>5){sv8=0;save()}}
-  if(dirty||fx.length||bits.length||tween||G.hot>=0||G.flash.size||now-shake<300){dirty=false;draw(now)}}
+  if(dirty||fx.length||bits.length||tween||G.hot>=0||G.flash.size||now-shake<SHAKE+60){dirty=false;draw(now)}}
 
 /* ---------- 手指 ---------- */
 const P=new Map();let pinch=null,hold=0;
@@ -700,29 +722,29 @@ function pick(px,py){ // 离手指最近的箭头；点偏一点点时，优先�
   if(a.length){a.sort((p,q)=>p.d-q.d);const slack=clamp(5/k,0,.45),f=a.find(q=>q.d<=a[0].d+slack&&C.look(G.l,G.g,q.i).by<0);return{i:(f||a[0]).i,arrow:true}}
   return{i:body,arrow:false}}
 const xy=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-cv.addEventListener('pointerdown',e=>{audio();if(!G||G.over)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
+pad.addEventListener('pointerdown',e=>{audio();armed=false;if(!G||G.over)return;try{pad.setPointerCapture(e.pointerId)}catch(_){}
   sel=-1;const[x,y]=xy(e);P.set(e.pointerId,{x,y});tween=null;clearTimeout(hold);
   if(P.size===1){const h=pick(x,y);press={...h,x,y,cx:cam.x,cy:cam.y,moved:false};
     if(guide&&h.i>=0)hold=setTimeout(()=>{if(press&&!press.moved&&P.size===1&&G.alive.has(press.i)){peek={i:press.i,...C.look(G.l,G.g,press.i)};say(peek.by<0?'前面是通的，松手再点就能抽':'被红色这根挡着',0);dirty=true}},300)}
   else{press=null;peek=null;const[a,b]=[...P.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:cam.z,mx:(a.x+b.x)/2,my:(a.y+b.y)/2}}
   dirty=true});
-cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||!G)return;const[x,y]=xy(e);P.set(e.pointerId,{x,y});
+pad.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||!G)return;const[x,y]=xy(e);P.set(e.pointerId,{x,y});
   if(P.size>=2&&pinch){const[a,b]=[...P.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2;cam.x+=mx-pinch.mx;cam.y+=my-pinch.my;pinch.mx=mx;pinch.my=my;zoomTo(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,mx,my)}
   else if(press){const dx=x-press.x,dy=y-press.y;if(!press.moved&&Math.hypot(dx,dy)>10&&!peek){press.moved=true;press.i=-1;clearTimeout(hold)}if(press.moved){cam.x=press.cx+dx;cam.y=press.cy+dy;fix();dirty=true}}});
 function up(e,ok){if(!P.delete(e.pointerId))return;clearTimeout(hold);if(P.size<2)pinch=null;
   if(P.size===1&&!press){const[q]=[...P.values()];press={i:-1,x:q.x,y:q.y,cx:cam.x,cy:cam.y,moved:true};return}
   const p=press;press=null;dirty=true;if(peek){peek=null;hush();return}
-  if(ok&&p&&!p.moved&&p.i>=0&&!G.over){if(p.arrow)tapStrand(p.i);else if(G.alive.has(p.i)){const s=G.l.strands[p.i];G.hot===p.i||(G.flash.delete(p.i),blinkOnce(p.i));say('要点箭头才会抽，这根的箭头在闪',1800);snd.tap()}}}
+  if(ok&&p&&!p.moved&&p.i>=0&&!G.over){if(p.arrow){armed=G.alive.has(p.i)&&!fx.some(f=>f.i===p.i);tapStrand(p.i)}else if(G.alive.has(p.i)){const s=G.l.strands[p.i];G.hot===p.i||(G.flash.delete(p.i),blinkOnce(p.i));say('要点箭头才会抽，这根的箭头在闪',1800);snd.tap()}}}
 let bo=0;function blinkOnce(i){if(G.hot>=0)return;clearTimeout(bo);G.hot=i;G.soft=true;bo=setTimeout(()=>{if(G&&G.soft&&G.hot===i){G.hot=-1;G.soft=false;dirty=true}},1300)}
-cv.addEventListener('pointerup',e=>up(e,true));cv.addEventListener('pointercancel',e=>up(e,false));
-cv.addEventListener('wheel',e=>{e.preventDefault();const[x,y]=xy(e);zoomTo(cam.z*Math.exp(-e.deltaY*.0022),x,y)},{passive:false});
+pad.addEventListener('pointerup',e=>up(e,true));pad.addEventListener('pointercancel',e=>up(e,false));
+pad.addEventListener('wheel',e=>{e.preventDefault();const[x,y]=xy(e);zoomTo(cam.z*Math.exp(-e.deltaY*.0022),x,y)},{passive:false});
 for(const t of['gesturestart','gesturechange','dblclick','contextmenu'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
 
 /* ---------- 键盘：方向键或 WASD 选线，回车或空格抽 ---------- */
 let sel=-1;const DIR={ArrowUp:0,w:0,ArrowRight:1,d:1,ArrowDown:2,s:2,ArrowLeft:3,a:3};
 const tip=i=>G.l.strands[i].p.at(-1);
 const nearest=(x,y)=>{let b=-1,bd=1e9;G.alive.forEach(i=>{const[u,v]=tip(i),d=Math.hypot(u-x,v-y);if(d<bd){bd=d;b=i}});return b};
-cv.addEventListener('keydown',e=>{if(!G||G.over)return;const k=e.key.length===1?e.key.toLowerCase():e.key,d=DIR[k],go=k==='Enter'||k===' ';if(d===undefined&&!go)return;e.preventDefault();audio();dirty=true;
+pad.addEventListener('keydown',e=>{if(!G||G.over)return;const k=e.key.length===1?e.key.toLowerCase():e.key,d=DIR[k],go=k==='Enter'||k===' ';if(d===undefined&&!go)return;e.preventDefault();audio();dirty=true;
   if(!G.alive.has(sel)){sel=nearest(G.l.W/2,G.l.H/2);if(!go)return}
   const[x,y]=tip(sel);
   if(go){tapStrand(sel);if(!G.alive.has(sel))sel=nearest(x,y);return}
@@ -731,29 +753,32 @@ cv.addEventListener('keydown',e=>{if(!G||G.over)return;const k=e.key.length===1?
 /* ---------- 按钮 ---------- */
 $('zIn').addEventListener('input',e=>{tween=null;const z=Math.exp(e.target.value/100*Math.log(zmax()));const v=e.target.value;zoomTo(z,area.x+area.w/2,area.y+area.h/2);e.target.value=v});
 const step=k=>{const c={...cam},r=clamp(cam.z*k,1,zmax())/cam.z;fly({z:c.z*r,x:c.x*r,y:c.y*r})};
-$('zPlus').onclick=()=>step(1.45);$('zOut').onclick=()=>step(1/1.45);
-$('bHint').onclick=()=>{audio();if(G.over)return;if(G.hot>=0&&!G.soft){show(G.hot);return say('就是闪黄光的这根',1800)}
-  if(!G.hints)return say('这关的 3 次提示用完啦',1800);G.hints--;G.soft=false;clearTimeout(bo);G.hot=free();snd.hint();show(G.hot);say('试试闪黄光的这根',2200);hud();save();dirty=true};
-$('bGuide').onclick=()=>{audio();guide=!guide;snd.tap();hud();dirty=true;guide?say('按住一根线，能看它往哪走、被谁挡着',3200):hush()};
-$('bMode').onclick=()=>{S.opt.mode=ink.dark?'light':'dark';mode();save()};
-$('bSet').onclick=()=>{audio();setSheet()};$('bAlbum').onclick=()=>{audio();albumSheet()};
-$('bAgain').onclick=()=>{audio();if(!G.started||G.over)return start(G.n);open(`<h2>重新开始？</h2><p>这一关会从头来，心和提示都会补满。</p><button class="big" data-a="again">重新开始</button><button class="big alt" data-a="close">接着玩</button>`)};
+const on=(id,f)=>{const b=$(id);tick(b);b.onclick=()=>{audio();buzz('tap');setTimeout(f,0)}};
+on('zPlus',()=>step(1.45));on('zOut',()=>step(1/1.45));
+on('bHint',()=>{if(G.over)return;if(G.hot>=0&&!G.soft){show(G.hot);return say('就是闪黄光的这根',1800)}
+  if(!G.hints)return say('这关的 3 次提示用完啦',1800);G.hints--;G.soft=false;clearTimeout(bo);G.hot=free();snd.hint();show(G.hot);say('试试闪黄光的这根',2200);hud();save();dirty=true});
+on('bGuide',()=>{guide=!guide;snd.tap();hud();dirty=true;guide?say('按住一根线，能看它往哪走、被谁挡着',3200):hush()});
+on('bMode',()=>{S.opt.mode=ink.dark?'light':'dark';mode();save()});
+on('bSet',()=>setSheet());on('bAlbum',()=>albumSheet());
+on('bAgain',()=>{if(!G.started||G.over)return start(G.n);open(`<h2>重新开始？</h2><p>这一关会从头来，心和提示都会补满。</p><button class="big" data-a="again">重新开始</button><button class="big alt" data-a="close">接着玩</button>`)});
 
 /* ---------- 弹窗 ---------- */
 let canClose=true,back=null;
-function open(h,close=true){canClose=close;if($('veil').hidden)back=document.activeElement;$('sheet').innerHTML=h;$('veil').hidden=false;$('app').inert=true;$('sheet').scrollTop=0;$('sheet').focus({preventScroll:true})}
+function open(h,close=true){canClose=close;if($('veil').hidden)back=document.activeElement;$('sheet').innerHTML=h;$('sheet').querySelectorAll('button').forEach(tick);$('veil').hidden=false;$('app').inert=true;$('sheet').scrollTop=0;$('sheet').focus({preventScroll:true})}
 function shut(){$('veil').hidden=true;$('app').inert=false;if(back&&back.focus)back.focus({preventScroll:true});dirty=true}
-$('veil').addEventListener('click',e=>{if(e.target===$('veil')&&canClose)return shut();const b=e.target.closest('[data-a]');if(!b)return;audio();const a=b.dataset.a;
+$('veil').addEventListener('click',e=>{if(e.target===$('veil')&&canClose)return shut();const b=e.target.closest('[data-a]');if(!b||b.disabled)return;audio();buzz('tap');setTimeout(()=>{if(b.isConnected)act(b)},0)});
+function act(b){const a=b.dataset.a;
   if(a==='close')shut();else if(a==='again'){shut();start(G.n)}else if(a==='next'){shut();start(G.n+1)}
   else if(a==='more'){shut();G.over=false;G.cont=true;if(G.why==='time')G.left=60;else{G.hearts=1;if(!S.opt.calm&&G.left<30)G.left=30}face('');hud();save();say('再给你一次机会，慢慢来',2200)}
   else if(a==='sound'){S.opt.sound=!S.opt.sound;if(S.opt.sound)snd.tap();save();setSheet()}
+  else if(a==='buzz'){S.opt.buzz=!S.opt.buzz;buzz('pull');save();setSheet()}
   else if(a==='calm'){S.opt.calm=!S.opt.calm;clock();save();setSheet()}
   else if(a==='help')helpSheet();else if(a==='album')albumSheet();
-  else if(a==='lv'){shut();const n=+b.dataset.n;if(n!==G.n||G.over)start(n)}});
+  else if(a==='lv'){shut();const n=+b.dataset.n;if(n!==G.n||G.over)start(n)}}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('veil').hidden&&canClose)shut();if(!$('veil').hidden)return;if(e.key==='+'||e.key==='=')step(1.45);if(e.key==='-')step(1/1.45)});
 const stars=(n,k)=>`<div class="${k}" role="img" aria-label="${n} 颗星">${[1,2,3].map(i=>I.star.replace('<svg','<svg class="'+(i<=n?'':'off')+'"')).join('')}</div>`;
 const sw=(a,on,t,s)=>`<button class="row" role="switch" aria-checked="${on}" data-a="${a}"><span>${t}<small>${s}</small></span><u></u></button>`;
-function setSheet(){open(`<h2>线头快跑</h2><div>${sw('sound',S.opt.sound,'声音','没声音的话，看看手机是不是静音了')}${sw('calm',S.opt.calm,'不限时','关掉倒计时，慢慢想')}</div><button class="big alt" data-a="help">怎么玩</button><button class="big alt" data-a="album">图册</button><button class="big" data-a="close">接着玩</button>`)}
+function setSheet(){open(`<h2>线头快跑</h2><div>${sw('sound',S.opt.sound,'声音','没声音的话，看看手机是不是静音了')}${sw('buzz',S.opt.buzz,'震动','点箭头和按钮时轻轻震一下')}${sw('calm',S.opt.calm,'不限时','关掉倒计时，慢慢想')}</div><button class="big alt" data-a="help">怎么玩</button><button class="big alt" data-a="album">图册</button><button class="big" data-a="close">接着玩</button>`)}
 function helpSheet(){open(`<h2>怎么玩</h2><ol><li>每个箭头都是一根毛线的线头，点它，整根线就顺着箭头抽走。</li><li>箭头正前方一路到边上都不能有别的线，挡着就抽不动，还会扣一颗心。</li><li>先抽外面的，里面的路就通了。全部抽完就过关。</li><li>三颗心用完，或者时间到了，这关就要重来。</li><li>「提示」会指一根现在能抽的线，每关 3 次。</li><li>「辅助线」随便开。开着的时候按住一根线，能看它往哪走、被谁挡着。</li><li>两根手指放大缩小，一根手指拖着看。</li></ol><button class="big" data-a="close">知道了</button>`)}
 function thumb(c,rows,color,upto=1e9){const W=Math.max(...rows.map(r=>r.length)),H=rows.length,g=c.getContext('2d'),k=Math.floor(Math.min(c.width/W,c.height/H)),ox=(c.width-W*k)>>1,oy=(c.height-H*k)>>1;g.clearRect(0,0,c.width,c.height);let n=0;rows.forEach((r,y)=>[...r].forEach((q,x)=>{if(q==='.'||n++>=upto)return;if(color){g.fillStyle=color;g.fillRect(ox+x*k,oy+y*k,k,k)}else g.drawImage(knitTile(q,48),ox+x*k,oy+y*k,k,k)}))}
 function albumSheet(){const inf=Math.max(S.max,C.N+1);open(`<h2>图册</h2><p>拆过的图案都在这里</p><div id="grid">${ART.map((a,i)=>{const n=i+1,ok=n<=S.max,got=S.stars[n];return`<button data-a="lv" data-n="${n}" ${ok?'':'disabled'} class="${n===G.n?'now':''}"><canvas width="228" height="228"></canvas>${got?a.name:ok?'第 '+n+' 关':'还没到'}${got?stars(got,'mini'):'<div class="mini"></div>'}</button>`}).join('')}</div>${S.max>C.N?`<button class="big alt" data-a="lv" data-n="${inf}">无尽关：第 ${inf} 关</button>`:''}<button class="big" data-a="close">接着玩</button>`);
