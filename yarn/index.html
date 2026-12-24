@@ -585,8 +585,8 @@ function start(n,keep){
   fx=[];bits=[];sel=-1;peek=press=null;clearTimeout(busy);cam={x:0,y:0,z:1};tween=null;$('zIn').value=0;
   $('ball').style.setProperty('--yarn',PAL[l.strands[0].c]);
   layout();hud();face('');hush();
-  if(n===1&&!c)setTimeout(()=>{if(G&&G.n===1&&!G.started){G.hot=free(true);dirty=true;say('点一下箭头，把整根线抽走',0)}},350);
-  else if(n===2&&!c)say('两根手指可以放大，看不清就放大点',4200);
+  if(n===1&&!G.started)setTimeout(()=>{if(G&&G.n===1&&!G.started){G.hot=free(true);dirty=true;say('点一下箭头，把整根线抽走',0)}},350);
+  else if(n===2&&!G.started)say('两根手指可以放大，看不清就放大点',4200);
   save()}
 const at=(x,y)=>x<0||y<0||x>=G.l.W||y>=G.l.H?-1:G.g[y*G.l.W+x];
 function drop(i){G.alive.delete(i);G.l.strands[i].p.forEach(([x,y])=>G.g[y*G.l.W+x]=-1)}
@@ -674,7 +674,8 @@ function draw(now){
   if(G.hot>=0&&G.alive.has(G.hot)){const[x,y]=l.strands[G.hot].p.at(-1),q=(now/900)%1;cx.globalAlpha=1-q;cx.strokeStyle='#ffb300';cx.lineWidth=3;cx.beginPath();cx.arc(O.x+(x+.5)*K,O.y+(y+.5)*K,K*.6+q*22,0,TAU);cx.stroke();cx.globalAlpha=1}
   if(peek){const s=l.strands[peek.i],[x,y]=s.p.at(-1),n=peek.by<0?edge(s):peek.gap;cx.strokeStyle=peek.by<0?'#1f9d57':'#ff2d1f';cx.lineWidth=Math.max(3,K*.2);cx.setLineDash([1,Math.max(8,K*.5)]);cx.beginPath();cx.moveTo(O.x+(x+.5+DX[s.d]*.9)*K,O.y+(y+.5+DY[s.d]*.9)*K);cx.lineTo(O.x+(x+.5+DX[s.d]*(n+.9))*K,O.y+(y+.5+DY[s.d]*(n+.9))*K);cx.stroke();cx.setLineDash([])}
   // 正在动的线
-  for(const f of fx){const s=f.s,n=s.p.length,b=PAL[s.c],t=(now-f.t0)/1000;
+  for(const f of fx){const s=f.s,n=s.p.length,b=PAL[s.c],t=Math.max(0,now-f.t0)/1000; // 第一帧的时间可能比点击还早一点点
+    
     if(f.k==='bump'){const d=f.gap+.32,go=.09+f.gap*.018,ba=.2;let k;if(t<go)k=d*(t/go)**1.6;else{if(!f.hit){f.hit=true;hit(f)}k=d*Math.max(0,1-(t-go)/ba)**2;if(t>go+ba)f.done=true}
       for(let j=0;j<n;j++){const[x,y]=pt(s,j+k);cx.drawImage(knitTile(s.c,size),O.x+x*K,O.y+y*K,K+.5,K+.5)}const[x,y]=pt(s,n-1+k);tile(s,x,y)}
     else{const k=calm?f.far:14*t+46*t*t,a=Math.min(k,f.far),e=a+n-1;if(k>=f.far){f.done=true;continue}
